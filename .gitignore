@@ -1,0 +1,36 @@
+node_modules
+.media-tools
+dist
+out
+.DS_Store
+.eslintcache
+*.log*
+test-results
+playwright-report
+*.tsbuildinfo
+
+# Workstation configuration, signing keys and app data
+.env
+.env.*
+!.env.example
+.npmrc
+.sentryclirc
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.keystore
+*.mobileprovision
+*.session
+*.session-journal
+telegram-auth.json
+app-settings.json
+network-preferences.json
+history.json
+Cookies
+Login Data
+Local State
+/user-data/
+/profiles/
+/credentials.json

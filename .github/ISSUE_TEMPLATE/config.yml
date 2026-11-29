@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Install FDm or set up the browser extension
+    url: https://github.com/fabricnp/FDm/blob/main/docs/INSTALL.md
+    about: Choose the build for your computer and connect your browser.

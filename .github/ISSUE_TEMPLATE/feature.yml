@@ -1,0 +1,50 @@
+# The labels on the field headings are read by .github/workflows/issue-labels.yml.
+name: Feature request
+description: An idea to make FDm better.
+labels: [enhancement, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search [existing FDm requests](https://github.com/fabricnp/FDm/issues?q=is%3Aissue+label%3Aenhancement) for a similar idea. A concrete example of what you wanted to download helps us understand the request.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+      description: Describe your problem or use case, not only the solution.
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How could FDm help? Examples from other apps are welcome.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of FDm is this about?
+      options:
+        - Using several networks together
+        - Downloading files (links, speed, resume)
+        - Torrents and magnet links
+        - NZB / Usenet
+        - Browser extension
+        - Installing and updating
+        - The app's screens and settings
+        - A new kind of download (FTP, video sites, …)
+        - Something else
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: searched
+    attributes:
+      label: Existing issues
+      options:
+        - label: I searched the existing issues and didn't find this idea.
+          required: true

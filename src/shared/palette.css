@@ -1,0 +1,144 @@
+/* FDm's desktop window and browser extension share these colors. */
+:root {
+  color-scheme: light dark;
+
+  --masthead-bg: #f3f3f3;
+  --masthead-text: #222222;
+
+  --action-fill: #245d98;
+  --action-hover: #194d83;
+  --action-ink: #ffffff;
+
+  --bg: #ffffff;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f2f2f2;
+  --input-bg: #ffffff;
+  --track-bg: #e6e6e6;
+  --text: #202020;
+  --text-secondary: #454545;
+  --text-tertiary: #606060;
+
+  --border: #d0d0d0;
+  --border-subtle: #e7e7e7;
+  --border-strong: #878787;
+  --footer-border: #d2d2d2;
+  --icon-muted: #828282;
+  --icon-muted-strong: #686868;
+  --scrollbar-thumb: #aaaaaa;
+  --checkbox-shadow: rgb(35 45 55 / 16%);
+  --checkbox-inset-shadow: rgb(35 45 55 / 5%);
+
+  --node-accent: #3c5369;
+  --brand-accent: #245d98;
+  --color-accent-onsolid: #ffffff;
+
+  --color-wifi: #116d6a;
+  --color-wifi-bg: #def1ea;
+  --color-wifi-border: #9fc9bb;
+  --color-wifi-text: #145c57;
+  --color-wifi-onsolid: #ffffff;
+  --color-usb: #985520;
+  --color-usb-bg: #f8e8d0;
+  --color-usb-border: #dfbd90;
+  --color-usb-text: #76451b;
+  --color-usb-onsolid: #ffffff;
+  --color-ethernet: #405fa0;
+  --color-ethernet-bg: #e7ecf7;
+  --color-ethernet-border: #b4c4e4;
+  --color-ethernet-text: #324f85;
+  --color-ethernet-onsolid: #ffffff;
+  --color-neutral: #636363;
+  --color-neutral-bg: #f0f0f0;
+  --color-neutral-border: #c6c6c6;
+  --color-neutral-text: #464646;
+  --color-neutral-onsolid: #ffffff;
+  --color-success: #286c43;
+  --color-danger: #a42f45;
+  --color-danger-bg: #fbe5e4;
+  --color-danger-border: #dca9aa;
+
+  --swatch-teal: var(--color-wifi);
+  --swatch-teal-onsolid: var(--color-wifi-onsolid);
+  --swatch-amber: var(--color-usb);
+  --swatch-amber-onsolid: var(--color-usb-onsolid);
+  --swatch-steel: var(--color-ethernet);
+  --swatch-steel-onsolid: var(--color-ethernet-onsolid);
+  --swatch-rose: #a23f66;
+  --swatch-violet: #71539a;
+  --swatch-lime: #4c6b2f;
+  --swatch-cyan: #14647e;
+  --swatch-coral: #a44932;
+  --swatch-rose-onsolid: #ffffff;
+  --swatch-violet-onsolid: #ffffff;
+  --swatch-lime-onsolid: #ffffff;
+  --swatch-cyan-onsolid: #ffffff;
+  --swatch-coral-onsolid: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --action-ink: #17222e;
+    --action-hover: #bbd7f1;
+    --action-fill: #a8caec;
+    --masthead-text: #f2f2f2;
+    --masthead-bg: #242424;
+    --bg: #202020;
+    --bg-secondary: #282828;
+    --bg-tertiary: #303030;
+    --input-bg: #252525;
+    --track-bg: #393939;
+    --text: #f0f0f0;
+    --text-secondary: #d0d0d0;
+    --text-tertiary: #b1b1b1;
+
+    --border: #454545;
+    --border-subtle: #363636;
+    --border-strong: #777777;
+    --footer-border: #474747;
+    --icon-muted: #999999;
+    --icon-muted-strong: #b0b0b0;
+    --scrollbar-thumb: #646464;
+    --checkbox-shadow: rgb(5 13 23 / 48%);
+    --checkbox-inset-shadow: rgb(5 13 23 / 32%);
+
+    --node-accent: #b1c3d5;
+    --brand-accent: #a8caec;
+    --color-accent-onsolid: #17222e;
+
+    --color-wifi: #80b9ad;
+    --color-wifi-bg: #163a3c;
+    --color-wifi-border: #356663;
+    --color-wifi-text: #9ce7d6;
+    --color-wifi-onsolid: #102b2c;
+    --color-usb: #d6b38a;
+    --color-usb-bg: #3c3029;
+    --color-usb-border: #70503b;
+    --color-usb-text: #f3c59a;
+    --color-usb-onsolid: #30221b;
+    --color-ethernet: #9cb5d2;
+    --color-ethernet-bg: #243953;
+    --color-ethernet-border: #455c82;
+    --color-ethernet-text: #becfff;
+    --color-ethernet-onsolid: #19273e;
+    --color-neutral: #b1b1b1;
+    --color-neutral-bg: #333333;
+    --color-neutral-border: #585858;
+    --color-neutral-text: #d1d1d1;
+    --color-neutral-onsolid: #152535;
+    --color-success: #8ac99c;
+    --color-danger: #ffa2a5;
+    --color-danger-bg: #402b3a;
+    --color-danger-border: #764655;
+
+    --swatch-rose: #ee99af;
+    --swatch-violet: #b7a3ee;
+    --swatch-lime: #b1cf84;
+    --swatch-cyan: #7acbe3;
+    --swatch-coral: #f39a78;
+    --swatch-rose-onsolid: #311a27;
+    --swatch-violet-onsolid: #231e3b;
+    --swatch-lime-onsolid: #202d1c;
+    --swatch-cyan-onsolid: #142a39;
+    --swatch-coral-onsolid: #36231c;
+  }
+}
