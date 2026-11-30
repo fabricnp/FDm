@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Desktop app privacy | Fabric Download Manager</title>
+    <link rel="icon" href="../favicon.png" />
+    <style>
+      :root { color-scheme: light dark; font: 1.05rem/1.65 system-ui, sans-serif; }
+      main { max-width: 44rem; padding: 2rem 1.25rem 5rem; margin: auto; }
+      h1, h2 { line-height: 1.2; }
+      h2 { margin-top: 2rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="../">Fabric Download Manager</a>
+      <h1>Desktop app privacy</h1>
+      <p>Updated November 30, 2026 · Published by FabricPlay</p>
+      <p>You can use FDm without an FDm account. Your queue, history, settings and network usage counters live on your computer. FabricPlay has no central copy of your queue and does not sell your download history.</p>
+      <h2>Links, files and history</h2>
+      <p>FDm records the source link, filename, destination, progress and network details so it can resume a transfer and show you what finished. A source link can contain a private access token. The New download dialog can read a link from your clipboard to fill in the address. You can remove entries from your history and choose whether to delete the downloaded files.</p>
+      <h2>Who can see a transfer?</h2>
+      <p>A file or media download contacts the site that hosts it and any servers it redirects to. Those servers receive your request and the IP address used for that connection. When you combine networks, the same host may see a different address for each network. Audio conversion and media processing run on your computer.</p>
+      <p>BitTorrent shares pieces with other peers. Peers, trackers and the distributed lookup network can see a participating IP address and the identifier of the torrent. A proxy you configure receives connection requests sent through it. For Usenet, your chosen news server receives the login and article requests. If you connect Telegram, FDm signs in to Telegram with the details you supply and requests the chats or media you open. You can sign out in FDm and review active sessions in Telegram.</p>
+      <h2>The optional browser extension</h2>
+      <p>The extension sends links to the desktop app over a connection on your own computer. A direct file handoff can include matching cookies, a referring page and the browser user agent. FDm may save encrypted browser details to resume an unfinished download when the system key store is available. The <a href="../extension/privacy/">extension privacy policy</a> explains which handoffs include cookies and how to turn capture off.</p>
+      <h2>Error reports and updates</h2>
+      <p>The first Microsoft Store build has no error-reporting endpoint. Microsoft Store manages its updates. Other builds configured for Sentry can send filtered reports if you enable reporting, including the app version, operating system, processor architecture, operation and error category or app stack positions. Change your choice under Settings → Privacy. GitHub builds configured for automatic updates contact GitHub to check for releases.</p>
+      <h2>Contact</h2>
+      <p>For a privacy question or deletion request, use the <a href="https://github.com/fabricnp/FDm/issues">FDm issue tracker</a> to ask for a private conversation. For a security issue, follow our <a href="https://github.com/fabricnp/FDm/blob/main/SECURITY.md">private reporting instructions</a>. Keep private links, cookies and account details out of public posts.</p>
+    </main>
+  </body>
+</html>
