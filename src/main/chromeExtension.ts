@@ -33,9 +33,14 @@ let preparing: Promise<string> | undefined
 export function chromeExtensionFolder(): Promise<string> {
   if (!app.isPackaged) return Promise.resolve(join(app.getAppPath(), 'extension/dist/chrome'))
   const bundle = join(process.resourcesPath, 'chrome-extension')
-  if (process.platform === 'win32') return Promise.resolve(bundle)
+  if (process.platform === 'win32' && !process.windowsStore) return Promise.resolve(bundle)
+  // Store updates replace the versioned WindowsApps folder. Chrome needs a path it can
+  // still open from outside the package after the next update.
+  const root = process.windowsStore
+    ? join(app.getPath('documents'), 'Fabric Download Manager')
+    : app.getPath('userData')
   // Startup and the setup dialog can request the same copy. Retry on the next request if it fails.
-  preparing ??= syncChromeExtension(bundle, app.getPath('userData')).catch((error) => {
+  preparing ??= syncChromeExtension(bundle, root).catch((error) => {
     preparing = undefined
     throw error
   })

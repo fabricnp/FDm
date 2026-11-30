@@ -248,7 +248,7 @@ app.whenReady().then(async () => {
   })
 
   downloadManager = registerIpcHandlers(() => mainWindow)
-  if (app.isPackaged && process.platform !== 'win32')
+  if (app.isPackaged && (process.platform !== 'win32' || process.windowsStore))
     void chromeExtensionFolder().catch((error) => console.error('[FDm] Chrome extension:', error))
   void startBridge({
     manager: downloadManager,
