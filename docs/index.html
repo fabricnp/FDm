@@ -57,6 +57,7 @@
       crossorigin
     />
     <link rel="stylesheet" href="landing.css" />
+    <script type="module" src="https://get.microsoft.com/badge/ms-store-badge.bundled.js"></script>
     <script src="downloads.js" defer></script>
     <script src="landing.js" defer></script>
   </head>
@@ -375,9 +376,21 @@
               ><a class="lnk all-downloads" href="#downloads">All downloads ↓</a>
             </div>
             <p id="hero-download-info">macOS, Windows &amp; Linux</p>
-            <a class="lnk" href="https://apps.microsoft.com/detail/9PHPDDFP5Z8H"
-              >Get it from the Microsoft Store</a
+            <ms-store-badge
+              productid="9phpddfp5z8h"
+              productname="Fabric Download Manager"
+              window-mode="direct"
+              theme="auto"
+              size="large"
+              language="en-us"
+              animation="on"
+            ></ms-store-badge>
+            <a
+              class="lnk store-badge-fallback"
+              href="https://apps.microsoft.com/detail/9PHPDDFP5Z8H"
             >
+              Get it from the Microsoft Store
+            </a>
             <div id="hero-alternates"></div>
           </div>
           <!-- LIVE HERO WIDGET -->

@@ -615,6 +615,10 @@ summary:focus-visible,
   color: #a2b1bb;
   max-width: 580px;
 }
+.hero-actions ms-store-badge:not(:defined),
+.hero-actions ms-store-badge:defined + .store-badge-fallback {
+  display: none;
+}
 #hero-alternates {
   display: flex;
   flex-wrap: wrap;
