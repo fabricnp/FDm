@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Download with FDm",
   "short_name": "FDm",
-  "version": "1.1.2",
+  "version": "1.1.7",
   "description": "Send downloads from your browser to Fabric Download Manager.",
   "content_scripts": [
     {
@@ -26,6 +26,15 @@
     }
   },
   "options_ui": { "page": "options.html", "open_in_tab": true },
-  "permissions": ["alarms", "downloads", "contextMenus", "cookies", "storage", "tabs", "scripting"],
+  "permissions": [
+    "alarms",
+    "downloads",
+    "contextMenus",
+    "cookies",
+    "storage",
+    "tabs",
+    "scripting",
+    "nativeMessaging"
+  ],
   "host_permissions": ["<all_urls>"]
 }

@@ -1,5 +1,5 @@
 import type { ProbeResult, UsenetServer, YoutubeFormat } from '@shared/types'
-import { youtubeFileName } from '@shared/youtube'
+import { youtubeFileName, youtubeVideoUrl } from '@shared/youtube'
 import { cn } from 'cn'
 import {
   AlertTriangle,
@@ -141,7 +141,7 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
   )
   const [starting, setStarting] = useState(false)
   const [startError, setStartError] = useState<string | null>(null)
-  const [outputFormat, setOutputFormat] = useState<YoutubeFormat['format']>('mkv')
+  const [outputFormat, setOutputFormat] = useState<YoutubeFormat['format']>('mp4')
   const [qualityIndex, setQualityIndex] = useState(0)
   const [fileNameOverride, setFileNameOverride] = useState<string | null>(null)
   // A torrent's files left out, by index: every file is downloaded unless unticked.
@@ -184,7 +184,7 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
     if (given && given.url !== trimmed) dropLink(given.id, false)
     setFileNameOverride(null)
     setSkippedFiles([])
-    setOutputFormat('mkv')
+    setOutputFormat('mp4')
     setQualityIndex(0)
     if (given?.url === trimmed && given.probe) {
       setProbe({ status: 'ready', result: given.probe })
@@ -222,12 +222,12 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
   const ready = probe.status === 'ready' ? probe.result : null
   const youtube = ready?.kind === 'youtube' ? ready : null
   const quality = youtube?.qualities[qualityIndex]
-  const youtubeFormat: YoutubeFormat =
-    outputFormat !== 'mkv'
-      ? { format: outputFormat }
-      : quality
-        ? { format: 'mkv', ...quality }
-        : { format: 'mp3' }
+  const videoFormat = outputFormat === 'mp4' || outputFormat === 'mkv'
+  const youtubeFormat: YoutubeFormat = videoFormat
+    ? quality
+      ? { format: outputFormat, ...quality }
+      : { format: 'mp3' }
+    : { format: outputFormat }
   const suggestedFileName = youtube
     ? youtubeFileName(youtube.suggestedFileName, youtubeFormat.format)
     : (ready?.suggestedFileName ?? '')
@@ -573,7 +573,11 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
 
         {probe.status === 'probing' && (
           <div className="font-mono text-[11.5px] text-muted-foreground">
-            {probe.noPeersYet ? 'No peers found yet, still looking…' : 'Checking the link…'}
+            {probe.noPeersYet
+              ? 'No peers found yet, still looking…'
+              : youtubeVideoUrl(url)
+                ? 'Fetching YouTube formats…'
+                : 'Checking the link…'}
           </div>
         )}
         {probe.status === 'error' && (
@@ -642,13 +646,14 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
                     setFileNameOverride(youtubeFileName(fileNameOverride.trim(), next))
                 }}
               >
+                {youtube.qualities.length > 0 && <option value="mp4">Video + audio (MP4)</option>}
                 {youtube.qualities.length > 0 && <option value="mkv">Video + audio (MKV)</option>}
                 <option value="mp3">Audio only (MP3)</option>
                 <option value="m4a">Audio only (M4A / AAC)</option>
                 <option value="opus">Audio only (Opus)</option>
               </select>
             </label>
-            {youtubeFormat.format === 'mkv' && (
+            {(youtubeFormat.format === 'mp4' || youtubeFormat.format === 'mkv') && (
               <label className="flex items-center gap-2">
                 Video quality
                 <select

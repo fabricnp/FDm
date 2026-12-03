@@ -1,14 +1,36 @@
 import { api } from './api'
 import { reach } from './plexo'
 import { excluded, loadSettings, saveSettings } from './settings'
+import { youtubeVideoUrl } from '../../src/shared/youtube'
 
 const element = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T
 const ALL_SITES = { origins: ['<all_urls>'] }
 let sending = false
 
+function launchDesktopApp(): void {
+  const link = document.createElement('a')
+  link.href = 'fabricdownloadmanager://open'
+  link.hidden = true
+  document.body.append(link)
+  link.click()
+  link.remove()
+}
+
 async function activeHost(): Promise<string | null> {
   const [tab] = await api.tabs.query({ active: true, currentWindow: true })
   return tab?.url && /^https?:/i.test(tab.url) ? new URL(tab.url).hostname : null
+}
+
+/** Prefer a YouTube iframe over a wrapper page's generic preview player. */
+async function mediaFrame(tabId: number): Promise<number> {
+  const frames = await api.scripting.executeScript({
+    target: { tabId, allFrames: true },
+    func: () => location.href
+  })
+  const youtube = frames.find(
+    (frame) => typeof frame.result === 'string' && youtubeVideoUrl(frame.result) !== null
+  )
+  return youtube ? youtube.frameId : 0
 }
 
 async function render(): Promise<void> {
@@ -21,7 +43,7 @@ async function render(): Promise<void> {
   ])
   const [tone, text] =
     reached === 'closed'
-      ? ['', 'FDm not open']
+      ? ['', 'Disconnected from FDm']
       : reached === 'update'
         ? ['warn', 'Update FDm']
         : settings.capture
@@ -34,7 +56,7 @@ async function render(): Promise<void> {
 
   element<HTMLInputElement>('capture').checked = settings.capture
   element('capture-hint').textContent = settings.capture
-    ? 'Downloads open in FDm instead of the browser.'
+    ? 'File downloads open in FDm. Your browser takes over if FDm can’t accept the file.'
     : 'Downloads stay in the browser.'
 
   element('site-row').hidden = host === null
@@ -64,7 +86,8 @@ element('download-media').addEventListener('click', async () => {
   try {
     const [tab] = await api.tabs.query({ active: true, currentWindow: true })
     if (tab?.id === undefined) throw new Error('Missing tab')
-    const reply = await api.tabs.sendMessage(tab.id, { downloadVisibleMedia: true }, { frameId: 0 })
+    const frameId = await mediaFrame(tab.id)
+    const reply = await api.tabs.sendMessage(tab.id, { downloadVisibleMedia: true }, { frameId })
     result.textContent =
       reply === 'opened'
         ? 'Opened in FDm.'
@@ -105,9 +128,9 @@ element<HTMLInputElement>('site').addEventListener('change', async (event) => {
 element('grant').addEventListener('click', () => {
   void api.permissions.request(ALL_SITES).then(render)
 })
-element('open-plexo').addEventListener('click', async () => {
-  await api.runtime.sendMessage({ wakePlexo: true })
-  await render()
+element('open-plexo').addEventListener('click', () => {
+  launchDesktopApp()
+  window.setTimeout(() => void render(), 1200)
 })
 element('options').addEventListener('click', () => void api.runtime.openOptionsPage())
 

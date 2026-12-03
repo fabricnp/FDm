@@ -19,29 +19,36 @@ function installPlayerButtons(): void {
   const shadow = holder.attachShadow({ mode: 'open' })
   const style = document.createElement('style')
   style.textContent = `
-  :host {
-    display: inline-flex;
-    border: 1px solid #666;
-    border-radius: 7px;
-    background: #303030;
+  .overlay {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid #667483;
+    border-radius: 8px;
+    background: #17212c;
+    box-shadow: 0 2px 8px #0006;
+    color-scheme: dark;
   }
   button {
-    padding: 8px 12px;
+    box-sizing: border-box;
+    min-height: 32px;
+    min-width: 0;
+    padding: 5px 10px;
     border: 0;
-    border-radius: 6px 0 0 6px;
+    border-radius: 7px 0 0 7px;
     background: transparent;
-    color: white;
-    font: 600 13px/1.4 system-ui;
+    color: #fff;
+    font: 600 13px/1.3 system-ui;
+    overflow-wrap: anywhere;
     cursor: pointer;
   }
   .dismiss {
-    min-width: 32px;
-    padding: 0 7px;
-    border-left: 1px solid #666;
-    border-radius: 0 6px 6px 0;
+    flex: 0 0 32px;
+    padding: 0;
+    border-left: 1px solid #667483;
+    border-radius: 0 7px 7px 0;
     font-size: 18px;
   }
-  button:hover { background: #484848; }
+  button:hover { background: #2b4057; }
   button:focus-visible { outline: 2px solid white; outline-offset: -3px }
   button:disabled { cursor: wait }
 `
@@ -56,7 +63,10 @@ function installPlayerButtons(): void {
   dismiss.textContent = '×'
   dismiss.title = 'Hide Download with FDm until refresh'
   dismiss.setAttribute('aria-label', dismiss.title)
-  shadow.append(style, button, dismiss)
+  const overlay = document.createElement('div')
+  overlay.className = 'overlay'
+  overlay.append(button, dismiss)
+  shadow.append(style, overlay)
   let source: PlayerSource | null = null
   let anchor: Element | null = null
   let preferred: HTMLMediaElement | null = null
@@ -215,6 +225,12 @@ function installPlayerButtons(): void {
       return
     }
     const rect = target.getBoundingClientRect()
+    const inset = video ? 12 : 6
+    const width = video ? rect.width : Math.min(rect.right, innerWidth) - Math.max(rect.left, 0)
+    if (width < 80) {
+      holder.remove()
+      return
+    }
     const parent = video ? target : (document.fullscreenElement ?? document.documentElement)
     if (holder.parentElement !== parent) {
       // Versions 1.1.0 and 1.1.1 left an unmarked host in a playing tab on update.
@@ -231,17 +247,16 @@ function installPlayerButtons(): void {
       parent.append(holder)
     }
     holder.style.position = video ? 'absolute' : 'fixed'
+    holder.style.maxWidth = width - 2 * inset + 'px'
     holder.style.top = video
       ? '12px'
       : Math.max(
           0,
-          target instanceof HTMLAudioElement && rect.top >= 40
+          target instanceof HTMLAudioElement && rect.top >= holder.offsetHeight
             ? rect.top - holder.offsetHeight
             : rect.top + 4
         ) + 'px'
-    holder.style.left = video
-      ? '12px'
-      : Math.max(0, Math.min(rect.left + 6, innerWidth - holder.offsetWidth)) + 'px'
+    holder.style.left = video ? '12px' : Math.max(0, rect.left) + inset + 'px'
   }
 
   async function downloadFrom(
@@ -279,7 +294,7 @@ function installPlayerButtons(): void {
                 ? 'Update the FDm desktop app'
                 : shown === 'unconfirmed'
                   ? 'Check the FDm window for your download'
-                  : 'Desktop app unavailable'
+                  : 'Couldn’t connect to FDm · try again'
     } catch {
       if (current === generation) {
         needsRefresh = !api.runtime?.id
@@ -290,10 +305,13 @@ function installPlayerButtons(): void {
     } finally {
       if (needsRefresh) button.disabled = false
       else if (current === generation)
-        resetTimer = window.setTimeout(() => {
-          button.disabled = false
-          button.textContent = label
-        }, 3000)
+        resetTimer = window.setTimeout(
+          () => {
+            button.disabled = false
+            button.textContent = label
+          },
+          button.textContent === 'Opened in FDm' ? 12_000 : 3_000
+        )
     }
   })
 

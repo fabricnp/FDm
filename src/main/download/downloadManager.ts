@@ -7,6 +7,7 @@ import { lstat, readFile, readdir, rename, rm, stat, statfs, writeFile } from 'n
 import { basename, dirname, isAbsolute, join, sep } from 'node:path'
 import type { BrowserWindow } from 'electron'
 import { app, Notification, powerSaveBlocker, safeStorage, shell } from 'electron'
+import appIcon from '../../../resources/icon-dark.png?asset'
 import { scheduleWindow } from '../../shared/downloadSchedule'
 import { IpcChannels } from '../../shared/ipc-channels'
 import { taskbarProgress, type TaskbarDownload } from '../../shared/taskbarProgress'
@@ -2589,7 +2590,7 @@ export class DownloadManager {
   private notify(title: string, body: string, downloadId?: string): void {
     if (testKnobs.userDataDir || !Notification.isSupported()) return
     try {
-      const notification = new Notification({ title, body })
+      const notification = new Notification({ title, body, icon: appIcon })
       notification.on('click', () => {
         const showWindow = (): void => {
           const window = this.getWindow()

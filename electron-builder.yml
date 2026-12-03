@@ -23,6 +23,7 @@ extraResources:
         yt-dlp-THIRD_PARTY_LICENSES.txt
       ]
 afterPack: scripts/check-package.mjs
+msiProjectCreated: scripts/msi-browser-host.mjs
 directories:
   buildResources: build
 files:
@@ -53,10 +54,15 @@ win:
   # No protocols or fileAssociations: the NSIS installer would register FDm as *the* handler for
   # magnet links and .torrent files, taking them from a torrent client the user already has.
   # A .torrent can still be opened with FDm through "Open with".
-  executableName: fdm
+  executableName: FDm
   target:
     - target: nsis
       arch: [x64, arm64]
+msi:
+  artifactName: ${name}-${version}-${arch}.${ext}
+  perMachine: true
+  oneClick: true
+  runAfterFinish: false
 nsis:
   installerIcon: build/icon.ico
   uninstallerIcon: build/icon.ico

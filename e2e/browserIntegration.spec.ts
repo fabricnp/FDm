@@ -1,12 +1,15 @@
+/// <reference types="chrome" />
+
 import { expect, test } from './fixtures'
 import { youtubeVideoUrl } from '../src/shared/youtube'
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { existsSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { BRIDGE_PORTS } from '../src/shared/browserBridge'
 import { syncChromeExtension } from '../src/main/chromeExtension'
+import type { ElectronApplication } from '@playwright/test'
 
 test('YouTube handoff keeps one video and accepts only video page URLs @smoke', () => {
   const video = 'https://www.youtube.com/watch?v=jNQXAC9IVRw'
@@ -28,14 +31,9 @@ test('YouTube handoff keeps one video and accepts only video page URLs @smoke', 
   }
 })
 
-test('a waiting player opens the desktop dialog once its bridge becomes available', async ({
-  playwright,
-  plexo
-}, testInfo) => {
-  const executablePath = process.env.FDM_TEST_CHROMIUM ?? playwright.chromium.executablePath()
-  test.skip(!existsSync(executablePath), 'Requires Chromium with unpacked extension support')
-  // Only allow requests to the bridge in this fixture's main process, even if FDm is also open.
-  const port = await plexo.electronApp.evaluate(
+async function fixtureBridgePort(electronApp: ElectronApplication) {
+  // Find the fixture's bridge even if another copy of FDm is open.
+  return electronApp.evaluate(
     (_, ports) => {
       const handles = (process as unknown as { _getActiveHandles(): Server[] })._getActiveHandles()
       return handles
@@ -44,8 +42,27 @@ test('a waiting player opens the desktop dialog once its bridge becomes availabl
     },
     [...BRIDGE_PORTS] as number[]
   )
+}
+
+test('a waiting player opens the desktop dialog once its bridge becomes available', async ({
+  playwright,
+  plexo
+}, testInfo) => {
+  const executablePath = process.env.FDM_TEST_CHROMIUM ?? playwright.chromium.executablePath()
+  test.skip(!existsSync(executablePath), 'Requires Chromium with unpacked extension support')
+  const port = await fixtureBridgePort(plexo.electronApp)
   expect(port).toBeDefined()
-  const extension = join(process.cwd(), 'extension/dist/chrome')
+  const extension = testInfo.outputPath('extension')
+  await cp(join(process.cwd(), 'extension/dist/chrome'), extension, { recursive: true })
+  // Exercise the launch-page fallback without contacting a native host installed on this PC.
+  const background = join(extension, 'background.js')
+  const script = await readFile(background, 'utf8')
+  const isolated = script.replace(
+    'app.fabricdownloadmanager.desktop',
+    'app.fabricdownloadmanager.test_launch_page'
+  )
+  expect(isolated).not.toBe(script)
+  await writeFile(background, isolated)
   const browser = await playwright.chromium.launchPersistentContext(
     testInfo.outputPath('browser'),
     {
@@ -56,11 +73,21 @@ test('a waiting player opens the desktop dialog once its bridge becomes availabl
   )
   try {
     let connected = false
-    await browser.route(/^http:\/\/127\.0\.0\.1:192(88|89|90)\//, (route) =>
-      connected && Number(new URL(route.request().url()).port) === port
-        ? route.continue()
-        : route.abort()
-    )
+    let confirmations = 0
+    await browser.route(/^http:\/\/127\.0\.0\.1:192(88|89|90)\//, async (route) => {
+      const url = new URL(route.request().url())
+      if (!connected || Number(url.port) !== port) return route.abort()
+      if (
+        url.pathname === '/confirm' &&
+        route.request().method() === 'POST' &&
+        ++confirmations === 1
+      ) {
+        const response = await route.fetch()
+        expect(response.ok()).toBe(true)
+        return route.abort()
+      }
+      return route.continue()
+    })
     const page = await browser.newPage()
     const media = 'https://stream.example/recording.m3u8'
     await page.route('https://player.example/', (route) =>
@@ -82,9 +109,81 @@ test('a waiting player opens the desktop dialog once its bridge becomes availabl
     })
     await expect(plexo.page.getByRole('dialog', { name: 'New download' })).toBeVisible()
     expect((await plexo.api.pendingLinks()).map((link) => link.url)).toEqual([media])
+    expect(confirmations).toBe(2)
     expect(launch.isClosed()).toBe(true)
   } finally {
     await browser.close()
+  }
+})
+
+test('a regular download click opens one FDm dialog and removes the browser copy', async ({
+  playwright,
+  plexo
+}, testInfo) => {
+  const executablePath = process.env.FDM_TEST_CHROMIUM ?? playwright.chromium.executablePath()
+  test.skip(!existsSync(executablePath), 'Requires Chromium with unpacked extension support')
+  const port = await fixtureBridgePort(plexo.electronApp)
+  expect(port).toBeDefined()
+  const server = createServer((req, res) => {
+    if (req.url === '/') {
+      res.end('<a href="/fixture.bin">Download file</a>')
+      return
+    }
+    const body = Buffer.alloc(128 * 1024)
+    res.writeHead(200, {
+      'Content-Disposition': 'attachment; filename="fixture.bin"',
+      'Content-Length': body.length,
+      'Content-Type': 'application/octet-stream'
+    })
+    if (req.method === 'HEAD') {
+      res.end()
+      return
+    }
+    res.flushHeaders()
+    const timer = setTimeout(() => res.end(body), 1000)
+    res.once('close', () => clearTimeout(timer))
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const source = 'http://127.0.0.1:' + (server.address() as AddressInfo).port
+  const extension = join(process.cwd(), 'extension/dist/chrome')
+  const profile = testInfo.outputPath('browser')
+  try {
+    await mkdir(join(profile, 'Default'), { recursive: true })
+    await writeFile(
+      join(profile, 'Default', 'Preferences'),
+      JSON.stringify({ download: { default_directory: testInfo.outputPath('downloads') } })
+    )
+    const browser = await playwright.chromium.launchPersistentContext(profile, {
+      headless: true,
+      executablePath,
+      args: ['--disable-extensions-except=' + extension, '--load-extension=' + extension]
+    })
+    try {
+      await browser.route(/^http:\/\/127\.0\.0\.1:192(88|89|90)\//, (route) =>
+        Number(new URL(route.request().url()).port) === port ? route.continue() : route.abort()
+      )
+      const page = await browser.newPage()
+      const session = await browser.newCDPSession(page)
+      // Playwright's generated download filename skips Chrome's filename event.
+      await session.send('Browser.setDownloadBehavior', { behavior: 'default' })
+      const worker = browser.serviceWorkers()[0] ?? (await browser.waitForEvent('serviceworker'))
+      await page.goto(source)
+      await page.getByRole('link', { name: 'Download file' }).click()
+      await expect(plexo.page.getByRole('dialog', { name: 'New download' })).toBeVisible()
+      expect((await plexo.api.pendingLinks()).map((link) => link.url)).toEqual([
+        source + '/fixture.bin'
+      ])
+      await expect
+        .poll(() =>
+          worker.evaluate((url) => chrome.downloads.search({ url }), source + '/fixture.bin')
+        )
+        .toEqual([])
+    } finally {
+      await browser.close()
+    }
+  } finally {
+    server.closeAllConnections()
+    await new Promise<void>((resolve) => server.close(() => resolve()))
   }
 })
 

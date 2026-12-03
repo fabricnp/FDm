@@ -3,7 +3,7 @@ import { Arch } from 'builder-util'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { access, constants, readFile } from 'node:fs/promises'
+import { access, constants, mkdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 // Check the actual archive, including entries marked as unpacked. A cross-platform build must
@@ -25,6 +25,31 @@ export default async function checkPackage(context) {
   for (const script of scripts) await access(join(extension, script))
 
   const platform = context.electronPlatformName
+  if (platform === 'win32') {
+    const folder = join(resources, 'browser-host')
+    await mkdir(folder, { recursive: true })
+    const compiler =
+      process.env.FDM_WINDOWS_CSC ||
+      join(
+        process.env.SystemRoot || 'C:\\Windows',
+        'Microsoft.NET',
+        'Framework',
+        'v4.0.30319',
+        'csc.exe'
+      )
+    execFileSync(
+      compiler,
+      [
+        '/nologo',
+        '/platform:anycpu',
+        '/optimize+',
+        '/r:System.Web.Extensions.dll',
+        '/out:' + join(folder, 'fdm-browser-host.exe'),
+        join(context.packager.projectDir, 'build', 'browser-host.cs')
+      ],
+      { stdio: 'inherit', windowsHide: true }
+    )
+  }
   const arch = Arch[context.arch]
   const os = { darwin: 'mac', win32: 'win', linux: 'linux' }[platform]
   for (const helper of ['yt-dlp', 'ffmpeg']) {

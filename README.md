@@ -22,7 +22,9 @@ On the [FDm releases page](https://github.com/fabricnp/FDm/releases), download t
 
 ## Try a first media download
 
-Install and open FDm. In Chrome, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the extracted `chrome-extension` folder. Keep that folder on disk. Refresh the tab with your recording and click **Download with FDm** on the player. For YouTube, you can also paste a watch or Shorts link into **New download**. Pick your format and destination, then click **Download**. [Media formats and player troubleshooting](docs/INSTALL.md#choose-a-media-format)
+Install and open the FDm desktop app. In Edge, install [Download with FDm from Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/download-with-fdm/lkiejhnfiocmimfckameljodcggjdhan). In Chrome, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the extracted `chrome-extension` folder. Keep the folder on disk for Chrome.
+
+Refresh the tab with your recording and click **Download with FDm** on the player. For YouTube, you can also paste a watch or Shorts link into **New download**. Pick your format and destination, then click **Download**. [Media formats and player troubleshooting](docs/INSTALL.md#choose-a-media-format)
 
 ## Files, torrents and queues
 

@@ -48,7 +48,16 @@ let hasShownTrayNotification = false
 
 function ensureTray(): Tray {
   if (tray && !tray.isDestroyed()) return tray
-  tray = new Tray(nativeImage.createFromPath(icon).resize({ width: 16, height: 16 }))
+  const source = nativeImage.createFromPath(icon)
+  const trayIcon = nativeImage.createEmpty()
+  for (const scaleFactor of [1, 1.25, 1.5, 2]) {
+    const size = 16 * scaleFactor
+    trayIcon.addRepresentation({
+      scaleFactor,
+      buffer: source.resize({ width: size, height: size }).toPNG()
+    })
+  }
+  tray = new Tray(trayIcon)
   tray.setToolTip('FDm')
   tray.on('click', () => bringForward(ensureWindow()))
   tray.on('double-click', () => bringForward(ensureWindow()))
@@ -86,7 +95,7 @@ function offer(candidate: string): void {
 app.on('second-instance', (_event, argv) => {
   const link = linkFromArgs(argv)
   if (link) return offer(link)
-  bringForward(ensureWindow())
+  if (downloadManager) bringForward(ensureWindow())
 })
 // macOS hands links over as events, and may do so before the app is ready.
 app.on('open-url', (event, url) => {
@@ -175,6 +184,7 @@ function createWindow(): void {
         if (!testKnobs.userDataDir && Notification.isSupported()) {
           new Notification({
             title: 'FDm is still downloading',
+            icon,
             body: 'Downloads will continue in the background. Open FDm again, or use its tray icon, to quit.'
           }).show()
         }
@@ -257,9 +267,8 @@ app.whenReady().then(async () => {
     reportFailure('bridge', error)
     console.error('[plexo] browser bridge failed to start', error)
   })
-  // The Windows installer registers the handler even before the first launch.
-  if (app.isPackaged && process.platform !== 'win32')
-    app.setAsDefaultProtocolClient('fabricdownloadmanager')
+  // Register FDm's private wake scheme only. Magnet links and file types remain user choices.
+  if (app.isPackaged) app.setAsDefaultProtocolClient('fabricdownloadmanager')
 
   nativeTheme.on('updated', () => {
     mainWindow?.setBackgroundColor(windowBackground())

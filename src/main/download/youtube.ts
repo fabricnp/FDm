@@ -7,9 +7,14 @@ import { youtubeVideoUrl } from '../../shared/youtube'
 import type { ProxyConfig, YoutubeFormat, YoutubeProbeResult } from '../../shared/types'
 import { downloadChunk, type ChunkDownloadOptions } from './chunkDownloader'
 import { youtubeOutput, youtubeTracks, type YoutubeTrack } from './youtubeFormats'
-import { mediaEnvironment, mediaTool as tool } from './mediaTools'
+import { mediaTool as tool, runMediaProbe } from './mediaTools'
 
 const run = promisify(execFile)
+// A format probe contains only public metadata — no signed media URLs — and downloadYoutube
+// resolves fresh signed URLs when the user starts the transfer. Re-opening a just-checked video
+// therefore does not need to make the user wait for yt-dlp a second time.
+const probeCache = new Map<string, { expiresAt: number; result: YoutubeProbeResult }>()
+const PROBE_CACHE_MS = 5 * 60 * 1000
 
 interface Video {
   title: string
@@ -27,9 +32,7 @@ async function metadata(
   const canonical = youtubeVideoUrl(url)
   if (!canonical) throw new Error('Enter a YouTube video URL.')
   try {
-    const env = mediaEnvironment(proxy)
-    const { stdout } = await run(
-      tool('yt-dlp'),
+    const stdout = await runMediaProbe(
       [
         '--ignore-config',
         '--no-plugin-dirs',
@@ -44,7 +47,7 @@ async function metadata(
         '--',
         canonical
       ],
-      { windowsHide: true, signal, timeout: 75000, maxBuffer: 24 * 1024 * 1024, env }
+      { signal, proxy, maxBuffer: 24 * 1024 * 1024 }
     )
     const video: Video = JSON.parse(stdout)
     if (video.is_live) throw new Error('Live broadcasts can be downloaded after they end.')
@@ -69,22 +72,30 @@ async function metadata(
 }
 
 export async function probeYoutube(url: string): Promise<YoutubeProbeResult> {
-  const video = await metadata(url)
+  const canonical = youtubeVideoUrl(url)
+  if (!canonical) throw new Error('Enter a YouTube video URL.')
+  const cached = probeCache.get(canonical)
+  if (cached && cached.expiresAt > Date.now())
+    return { ...cached.result, requestedUrl: url, finalUrl: url }
+
+  const video = await metadata(canonical)
   const qualities = youtubeTracks(video.formats ?? [])
     .videos.map((v) => v.quality)
     .sort((a, b) => b.height - a.height || (b.fps ?? 0) - (a.fps ?? 0))
-  return {
+  const result: YoutubeProbeResult = {
     kind: 'youtube',
     requestedUrl: url,
     finalUrl: url,
     supportsRanges: false,
     totalBytes: null,
-    suggestedFileName: `${video.title}.${qualities.length ? 'mkv' : 'mp3'}`,
-    contentType: qualities.length ? 'video/x-matroska' : 'audio/mpeg',
+    suggestedFileName: `${video.title}.${qualities.length ? 'mp4' : 'mp3'}`,
+    contentType: qualities.length ? 'video/mp4' : 'audio/mpeg',
     etag: null,
     lastModified: null,
     qualities
   }
+  probeCache.set(canonical, { expiresAt: Date.now() + PROBE_CACHE_MS, result })
+  return result
 }
 
 /** Resolve again when the queue actually starts, on the chosen interface. The media server

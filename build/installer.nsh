@@ -5,9 +5,13 @@
   WriteRegStr SHCTX "Software\Classes\fabricdownloadmanager" "" "URL:Fabric Download Manager"
   WriteRegStr SHCTX "Software\Classes\fabricdownloadmanager" "URL Protocol" ""
   WriteRegStr SHCTX "Software\Classes\fabricdownloadmanager\shell\open\command" "" '"$appExe" "%1"'
+  nsExec::ExecToLog '"$INSTDIR\resources\browser-host\fdm-browser-host.exe" --register'
+  Pop $0
 !macroend
 
 !macro customUnInstall
+  nsExec::ExecToLog '"$INSTDIR\resources\browser-host\fdm-browser-host.exe" --unregister'
+  Pop $0
   ReadRegStr $0 SHCTX "Software\Classes\fabricdownloadmanager\shell\open\command" ""
   ${if} $0 == '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" "%1"'
     DeleteRegKey SHCTX "Software\Classes\fabricdownloadmanager"

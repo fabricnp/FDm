@@ -2,7 +2,15 @@ import { youtubeVideoUrl } from '../../src/shared/youtube'
 import { api } from './api'
 import { isManifest, webUrl, type PlayerSource } from './mediaSource'
 import type { BridgeAddRequest } from '../../src/shared/browserBridge'
-import { browserContext, confirm, reach, send, storeOf, wake, type Reach } from './plexo'
+import {
+  browserContext,
+  confirm,
+  reach,
+  sendWhenAvailable,
+  storeOf,
+  wake,
+  type Reach
+} from './plexo'
 import { excluded, loadSettings } from './settings'
 
 const MENU_ID = 'download-with-plexo'
@@ -11,21 +19,19 @@ const CHECK_ALARM = 'check-plexo'
 
 const openedAt = new Map<number, number>()
 
-const ICON = { 16: 'icons/icon-16.png', 32: 'icons/icon-32.png' }
-// A greyed-out icon rather than a badge: the browser draws badges too small to notice.
-const ICON_OFF = { 16: 'icons/icon-off-16.png', 32: 'icons/icon-off-32.png' }
-
 async function showState(reached?: Reach): Promise<void> {
   const { capture } = await loadSettings()
   reached ??= await reach()
   const title = !capture
     ? 'FDm: capture is off'
     : reached === 'closed'
-      ? 'FDm isn’t open: downloads stay in the browser'
+      ? 'FDm will try to start when you download'
       : reached === 'update'
         ? 'Update FDm to use this extension'
         : 'FDm'
-  await api.action.setIcon({ path: capture && reached === 'ok' ? ICON : ICON_OFF })
+  // The manifest owns the toolbar icon. Chromium can fail to resolve a switched action icon
+  // during an unpacked-extension reload, leaving a spurious error even when the file exists.
+  // The title gives the same state without making that fragile request.
   await api.action.setTitle({ title })
 }
 
@@ -34,33 +40,54 @@ async function capture(item: chrome.downloads.DownloadItem): Promise<boolean> {
   const settings = await loadSettings()
   const url = item.finalUrl || item.url
   // blob: and data: downloads exist only inside the browser.
-  if (!settings.capture || !/^https?:/i.test(url)) return false
-  if (excluded(settings.sites, [item.url, item.finalUrl, item.referrer])) return false
-
-  const request: BridgeAddRequest = {
-    url,
-    browser: await browserContext([item.url, item.finalUrl], storeOf(item), item.referrer),
-    pageUrl: item.referrer || undefined,
-    minBytes: settings.skipSmall ? settings.minMegabytes * 1024 * 1024 : undefined,
-    // Chrome and Firefox both give a path here.
-    fileName: item.filename.split(/[\\/]/).pop() || undefined
-  }
-  const handoff = await send(request)
-  if (typeof handoff === 'string') {
-    if (handoff === 'closed') await showState('closed')
+  if (!settings.capture || item.state !== 'in_progress' || item.paused || !/^https?:/i.test(url))
     return false
+  if (excluded(settings.sites, [item.url, item.finalUrl, item.referrer])) return false
+  const minBytes = settings.skipSmall ? settings.minMegabytes * 1024 * 1024 : undefined
+  if (minBytes !== undefined && item.totalBytes > 0 && item.totalBytes < minBytes) return false
+
+  // Keep the browser transfer pending while FDm starts and checks the file.
+  const paused = await api.downloads.pause(item.id).then(
+    () => true,
+    () => false
+  )
+  try {
+    const request: BridgeAddRequest = {
+      url,
+      browser: await browserContext([item.url, item.finalUrl], storeOf(item), item.referrer),
+      pageUrl: item.referrer || undefined,
+      minBytes,
+      // Chrome and Firefox both give a path here.
+      fileName: item.filename.split(/[\\/]/).pop() || undefined
+    }
+    const handoff = await sendWhenAvailable(request)
+    if (typeof handoff === 'string') {
+      if (handoff === 'closed' || handoff === 'update') await showState(handoff)
+      return false
+    }
+    const [before] = await api.downloads.search({ id: item.id }).catch(() => [])
+    if (before?.state !== 'in_progress') return false
+    const canceled = await api.downloads.cancel(item.id).then(
+      () => true,
+      () => false
+    )
+    if (!canceled) return false
+    const [after] = await api.downloads.search({ id: item.id }).catch(() => [])
+    if (after?.state !== 'interrupted') return false
+    const shown = await confirm(handoff)
+    if (shown) {
+      await api.downloads.erase({ id: item.id }).catch(() => {})
+      await closeEmptyTab([item.url, item.finalUrl]).catch(() => {})
+    }
+    await showState(shown ? 'ok' : undefined)
+    return true
+  } finally {
+    if (paused) {
+      const [current] = await api.downloads.search({ id: item.id }).catch(() => [])
+      if (current?.state === 'in_progress' && current.paused)
+        await api.downloads.resume(item.id).catch(() => {})
+    }
   }
-  // FDm shows the download only once the browser's copy is gone. Firefox can't hold a download
-  // while FDm checks it, so a small one may have finished meanwhile: cancelling then does
-  // nothing, and the browser keeps it rather than both ending up with it.
-  await api.downloads.cancel(item.id).catch(() => {})
-  const [after] = await api.downloads.search({ id: item.id }).catch(() => [])
-  if (after?.state === 'complete') return false
-  await api.downloads.erase({ id: item.id }).catch(() => {})
-  const shown = await confirm(handoff)
-  await closeEmptyTab([item.url, item.finalUrl])
-  await showState(shown ? 'ok' : undefined)
-  return true
 }
 
 /** A link that opens a tab only to download leaves that tab empty once FDm takes it. */
@@ -79,11 +106,14 @@ async function closeEmptyTab(urls: readonly (string | undefined)[]): Promise<voi
 const determining = api.downloads.onDeterminingFilename
 if (determining) {
   determining.addListener((item, suggest) => {
-    void capture(item).then((taken) => taken || suggest())
+    void capture(item).then(
+      (taken) => taken || suggest(),
+      () => suggest()
+    )
     return true
   })
 } else {
-  api.downloads.onCreated.addListener((item) => void capture(item))
+  api.downloads.onCreated.addListener((item) => void capture(item).catch(() => {}))
 }
 
 /** Sent whatever the settings say, and FDm is started if needed: the user asked for it. */
@@ -116,8 +146,7 @@ async function sendLink(
           browser: await browserContext([url], tab && storeOf(tab), info.pageUrl),
           pageUrl: info.pageUrl
         }
-  let sent = await send(request)
-  if (sent === 'closed' && (await wake())) sent = await send(request)
+  const sent = await sendWhenAvailable(request)
   // No browser copy to cancel first.
   const shown = typeof sent !== 'string' && (await confirm(sent))
   await showState(shown ? 'ok' : undefined)
@@ -147,8 +176,7 @@ async function sendPlayer(
       request.pageUrl
     )
   }
-  let sent = await send(request)
-  if (sent === 'closed' && (await wake())) sent = await send(request)
+  const sent = await sendWhenAvailable(request)
   if (typeof sent === 'string') return sent === 'kept' ? 'unavailable' : sent
   return (await confirm(sent)) ? 'opened' : 'unconfirmed'
 }
@@ -243,8 +271,7 @@ api.runtime.onMessage.addListener((message, sender, respond) => {
     const url = youtubeVideoUrl(sender.tab?.url ?? '')
     if (!url || url !== message.youtubeDownload || sender.frameId !== 0) return
     void (async () => {
-      let handoff = await send({ url })
-      if (handoff === 'closed' && (await wake())) handoff = await send({ url })
+      const handoff = await sendWhenAvailable({ url })
       return typeof handoff !== 'string' && (await confirm(handoff))
     })().then(respond, () => respond(false))
     return true
@@ -252,9 +279,9 @@ api.runtime.onMessage.addListener((message, sender, respond) => {
   const { wakePlexo, checkPlexo } = message as { wakePlexo?: boolean; checkPlexo?: boolean }
   if (checkPlexo) void showState()
   if (wakePlexo) {
-    void wake().then((woke) => {
-      respond(woke)
-      void showState(woke ? 'ok' : undefined)
+    void wake().then((status) => {
+      respond(status === 'ok')
+      void showState(status)
     })
     return true
   }

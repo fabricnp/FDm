@@ -35,6 +35,8 @@ const base = JSON.parse(await readFile(join(root, 'manifest.json'), 'utf-8'))
 const manifests = {
   chrome: {
     ...base,
+    // A stable public key lets the Windows installer authorize an unpacked copy at any path.
+    key: 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0LE97WkBC1Lyw4otkTVBXjoQlCjRdL58Q3W+no+5npZg2xad5x8t/fq/9oXdDHQbC7/nsIvkzEtJ5aO42m2DFgVufaXvur7rIGD7cJLYM9qjYqgB+1W/PVyNIHxVgSQ0sqYgVUTBCmt6Y/wGQjQLNcGe50DiKcRigjptfJhnDi2xS+/A4EzIEGpfn5tvMIuK627LXc9AqLWEqKAqCOL/jUWRrCCrxwVYljP4vTGCAK+f2S1/nJOfEQcncks0yo7G09v//8sHLzwme8LKwou3aLVrO1C68i50lLylmxqPqNBTeG0KjZ/EJIA5degPvN1yo866Dfy6IDQOkpuYlEEbxwIDAQAB',
     // The first Chrome where every API this calls returns a promise (contextMenus.removeAll).
     minimum_chrome_version: '123',
     background: { service_worker: 'background.js' }

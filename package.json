@@ -1,7 +1,7 @@
 {
   "name": "fdm",
   "productName": "FDm",
-  "version": "1.0.0-rc.18",
+  "version": "1.0.0-rc.23",
   "description": "Fabric Download Manager",
   "main": "./out/main/index.js",
   "author": "FDm contributors",
@@ -28,6 +28,7 @@
     "postinstall": "patch-package && install-electron && electron-builder install-app-deps",
     "build:unpack": "npm run build && electron-builder --dir",
     "build:win": "npm run build && electron-builder --win && node scripts/bundle-downloads.mjs win",
+    "build:msi": "npm run build && electron-builder --win msi --x64",
     "build:mac": "npm run build:app && electron-builder --mac && node scripts/bundle-downloads.mjs mac",
     "build:linux": "npm run build:app && electron-builder --linux && node scripts/bundle-downloads.mjs linux",
     "build:extension": "node extension/build.mjs",

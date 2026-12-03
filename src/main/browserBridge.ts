@@ -35,7 +35,8 @@ export interface BridgeHost {
 
 let host: BridgeHost | null = null
 let listeningOn: number | null = null
-const handoffs = new Map<string, Offer>()
+// Confirmed tokens remain valid until expiry so a lost response can be retried safely.
+const handoffs = new Map<string, Offer | null>()
 let extensionUsed = false
 
 /** Once an extension has connected, closing the window keeps FDm in the tray, where the
@@ -127,9 +128,11 @@ async function handle(req: IncomingMessage, res: ServerResponse, port: number): 
     const token =
       typeof body === 'object' && body !== null ? (body as Record<string, unknown>).token : null
     const offer = typeof token === 'string' ? handoffs.get(token) : undefined
-    if (!host || !offer || typeof token !== 'string') return end(res, 410, cors)
-    handoffs.delete(token)
-    host.offer(offer)
+    if (!host || offer === undefined || typeof token !== 'string') return end(res, 410, cors)
+    if (offer) {
+      handoffs.set(token, null)
+      host.offer(offer)
+    }
     return json(res, 200, cors, {})
   }
   end(res, 404, cors)

@@ -58,8 +58,10 @@ export interface YoutubeVideoQuality {
 }
 
 export type YoutubeAudioFormat = 'mp3' | 'm4a' | 'opus'
+export type YoutubeVideoFormat = 'mp4' | 'mkv'
 export type YoutubeFormat =
-  { format: 'mkv'; height: number; fps?: number | null } | { format: YoutubeAudioFormat }
+  | { format: YoutubeVideoFormat; height: number; fps?: number | null }
+  | { format: YoutubeAudioFormat }
 
 export interface YoutubeProbeResult extends ProbeResultBase {
   kind: 'youtube'

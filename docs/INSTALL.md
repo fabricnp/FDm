@@ -2,7 +2,7 @@
 
 Open [FDm releases](https://github.com/fabricnp/FDm/releases) and expand **Assets** under the version you want. Choose the FDm ZIP named for your platform below. GitHub’s **Source code (zip)** contains the project’s source. If no FDm release is available yet, follow the [source setup](../CONTRIBUTING.md#get-a-development-copy-running).
 
-Extract the whole ZIP to a folder you can keep. It contains your installer or Linux package, a ready-to-load `chrome-extension` folder and `INSTALL.txt`. Install the app first, then [connect your browser](#connect-chrome-or-a-chromium-browser).
+Extract the whole ZIP to a folder you can keep. It contains your installer or Linux package, a ready-to-load `chrome-extension` folder and `INSTALL.txt`. Install the app first, then connect [Microsoft Edge](#connect-microsoft-edge) or [Chrome](#connect-chrome-or-a-chromium-browser).
 
 ## Windows
 
@@ -27,26 +27,30 @@ Run `uname -m` in a terminal. For `x86_64`, choose a ZIP with `-linux-x64-` in t
 
 The installed packages appear in your applications menu. Using more than one network on Linux requires kernel 5.7 or newer.
 
+## Connect Microsoft Edge
+
+In Edge, open [Download with FDm on Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/download-with-fdm/lkiejhnfiocmimfckameljodcggjdhan) and select **Get**. Edge installs and updates the official add-on. Refresh any open media tabs after installing it.
+
 ## Connect Chrome or a Chromium browser
 
 1. Open the folder you extracted. Decide where to keep `chrome-extension` and move it there before loading it. Chrome records the path you select.
-2. In Chrome, open `chrome://extensions`. In Edge, use `edge://extensions`. Turn on **Developer mode** and choose **Load unpacked**.
+2. In Chrome, open `chrome://extensions`, turn on **Developer mode**, and choose **Load unpacked**.
 3. Select `chrome-extension` itself. You should see `manifest.json` directly inside it. The browser’s extension list should now show **Download with FDm**.
-4. Keep FDm open and refresh any media tabs that were already open. Play or hover over a video, then click **Download with FDm**. On a page with several players, point at the one you want. The player’s right-click menu also has a download action where the browser allows it.
+4. Click a regular file download to check that it opens in FDm. On Windows, the installer enables the extension to start FDm when needed. For videos, refresh tabs that were already open, then play or hover over a video and click **Download with FDm**.
 
 Click **×** to hide the download buttons for the rest of that page visit. Refreshing brings them back. You can also open the FDm toolbar icon and click **Download with FDm** for the visible player. For a video inside an embedded player, use the button inside the player. On Instagram, open the Reel itself if FDm cannot identify the clip in your feed. **Connected** means the extension can reach the desktop app. Some recordings require a login or use protected playback.
 
 The extension’s options let you change automatic file capture, exclude sites and skip small files. To remove the extension, choose **Remove** on the browser’s extensions page.
 
-When updating a ZIP installation, replace the contents of the extension folder you loaded with the new release’s `chrome-extension` contents. Click **Reload** on the browser’s extensions page and refresh your media tabs.
+When updating a ZIP installation, replace the contents of the extension folder you loaded with the new release’s `chrome-extension` contents. Click **Reload** on the browser’s extensions page and refresh your media tabs. If the update adds a new copy of **Download with FDm**, disable the older copy.
 
 If you prefer FDm to manage the extension files, choose **Set up Chrome extension** in the welcome dialog or **Settings → General**, then load the folder the app opens. Use one copy per browser. With the app-managed copy, reopen FDm after updating and reload the extension in your browser. For Firefox, see the [temporary development extension](../CONTRIBUTING.md#work-on-the-browser-extension).
 
 ### When the player cannot open FDm
 
-Install the desktop package on the same computer as the browser, then open Fabric Download Manager once. With the current extension, clicking **Download with FDm** while the app is closed opens a launch page. Choose **Open Fabric Download Manager** there and accept the browser prompt. You can also start FDm from Start on Windows, Applications on macOS, or your Linux applications menu. Keep the launch page open while the app starts. For a portable Linux build, launch the extracted executable directly if the system has no link handler.
+Install the desktop package on the same computer as the browser. If the extension shows a launch page, choose **Open Fabric Download Manager** there and accept the browser prompt. You can also start FDm from Start on Windows, Applications on macOS, or your Linux applications menu. Keep the launch page open while the app starts. For a portable Linux build, launch the extracted executable directly if the system has no link handler.
 
-If the toolbar still shows a disconnected status, compare the extension version in the browser with the one in your extracted ZIP. Replace the loaded extension files, click **Reload** on the extensions page, and refresh your video tab. If a request timed out after FDm received it, check the desktop window before sending it again.
+If the toolbar still shows a disconnected status, check for an Edge Add-ons update or [reload the unpacked Chrome extension](#connect-chrome-or-a-chromium-browser), then refresh your video tab. If a request timed out after FDm received it, check the desktop window before sending it again.
 
 ## Choose a media format
 

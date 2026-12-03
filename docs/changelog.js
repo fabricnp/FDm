@@ -10,6 +10,56 @@
 
   root.PlexoChangelog = [
     {
+      version: 'v1.0.0-rc.23',
+      items: [
+        {
+          kind: 'improved',
+          title: 'New FDm icon',
+          text: 'The new ribbon-and-arrow mark appears in the desktop app, its installer, and the browser extension.'
+        }
+      ]
+    },
+    {
+      version: 'v1.0.0-rc.22',
+      items: [
+        {
+          kind: 'fixed',
+          title: 'Media probing in installed copies',
+          text: 'FDm runs YouTube and player format probes in a writable temporary folder so they work when the app is installed in Program Files.'
+        }
+      ]
+    },
+    {
+      version: 'v1.0.0-rc.21',
+      items: [
+        {
+          kind: 'fixed',
+          title: 'Chrome desktop connection',
+          text: 'On Windows, the extension can use the installed native host to complete a download handoff when the browser cannot reach FDm directly.'
+        }
+      ]
+    },
+    {
+      version: 'v1.0.0-rc.20',
+      items: [
+        {
+          kind: 'new',
+          title: 'Start FDm from a regular download',
+          text: 'On Windows, the browser extension can start an installed copy of FDm when you click a file download. FDm opens its download dialog after the browser transfer is canceled.'
+        }
+      ]
+    },
+    {
+      version: 'v1.0.0-rc.19',
+      items: [
+        {
+          kind: 'fixed',
+          title: 'Browser handoff',
+          text: 'The player and browser toolbar check the desktop connection when you click. If FDm needs to start, the extension offers one launch page and resumes the handoff once it connects. A retried confirmation opens one download dialog.'
+        }
+      ]
+    },
+    {
       version: 'v1.0.0-rc.18',
       items: [
         {

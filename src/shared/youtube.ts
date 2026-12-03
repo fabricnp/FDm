@@ -10,7 +10,7 @@ export function youtubeSelection(request: StartHttpDownloadRequest): YoutubeForm
   if (choice?.format === 'mp3' || choice?.format === 'm4a' || choice?.format === 'opus')
     return choice
   if (
-    choice?.format === 'mkv' &&
+    (choice?.format === 'mp4' || choice?.format === 'mkv') &&
     Number.isSafeInteger(choice.height) &&
     choice.height > 0 &&
     (choice.fps == null || (Number.isFinite(choice.fps) && choice.fps > 0))
@@ -21,7 +21,7 @@ export function youtubeSelection(request: StartHttpDownloadRequest): YoutubeForm
 
 /** Keep titles such as "Track no. 2" intact when changing the output container. */
 export function youtubeFileName(name: string, format: YoutubeFormat['format']): string {
-  return name.replace(/\.(?:mkv|mp3|m4a|opus)$/i, '') + '.' + format
+  return name.replace(/\.(?:mp4|mkv|mp3|m4a|opus)$/i, '') + '.' + format
 }
 
 /** Reduce a video page to one public video. Playlists, timestamps and tracking parameters stay in Chrome. */

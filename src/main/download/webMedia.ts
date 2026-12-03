@@ -7,7 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { promisify } from 'node:util'
 import type { ProxyConfig } from '../../shared/types'
 import type { ChunkDownloadOptions } from './chunkDownloader'
-import { mediaEnvironment, mediaTool } from './mediaTools'
+import { mediaEnvironment, mediaTool, runMediaProbe } from './mediaTools'
 
 const run = promisify(execFile)
 interface MediaTrack {
@@ -51,15 +51,14 @@ export async function downloadWebMedia(
     ...(options.browser?.referer ? ['--referer', options.browser.referer] : []),
     ...(options.browser?.userAgent ? ['--user-agent', options.browser.userAgent] : [])
   ]
-  const result = await run(
-    yt,
+  const metadata = await runMediaProbe(
     [...args, '--dump-single-json', '-f', 'bv*+ba/b/ba/bv', '--', options.url],
-    { env, signal, windowsHide: true, timeout: 75000, maxBuffer: 32 * 1024 * 1024 }
+    { proxy, signal, maxBuffer: 32 * 1024 * 1024 }
   ).catch((error) => {
     if (signal.aborted) throw signal.reason
     throw new Error('This player did not provide a downloadable recording.', { cause: error })
   })
-  const info: ExtractedMedia = JSON.parse(result.stdout)
+  const info: ExtractedMedia = JSON.parse(metadata)
   if (info.is_live || info._type === 'playlist' || info.has_drm)
     throw new Error('This player requires a finished, unprotected recording.')
   const tracks = info.requested_formats ?? [info]

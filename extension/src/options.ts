@@ -1,8 +1,17 @@
 import { api } from './api'
-import { plexoPort, reach } from './plexo'
+import { desktopConnection } from './plexo'
 import { loadSettings, saveSettings, siteOf } from './settings'
 
 const element = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T
+
+function launchDesktopApp(): void {
+  const link = document.createElement('a')
+  link.href = 'fabricdownloadmanager://open'
+  link.hidden = true
+  document.body.append(link)
+  link.click()
+  link.remove()
+}
 
 async function render(): Promise<void> {
   const settings = await loadSettings()
@@ -34,17 +43,17 @@ async function render(): Promise<void> {
 }
 
 async function renderConnection(): Promise<void> {
-  const reached = await reach()
+  const connection = await desktopConnection()
+  const reached = connection.status
   element('dot').className = `dot ${reached === 'ok' ? 'ok' : reached === 'update' ? 'warn' : ''}`
   element('connection').textContent =
     reached === 'ok'
       ? 'Connected to FDm'
       : reached === 'update'
         ? 'Update FDm to use this extension'
-        : 'FDm isn’t open'
+        : 'Disconnected from FDm'
   element('open-plexo').hidden = reached !== 'closed'
-  const port = plexoPort()
-  element('port').textContent = port === null ? '' : `127.0.0.1:${port}`
+  element('port').textContent = connection.status === 'ok' ? `127.0.0.1:${connection.port}` : ''
 }
 
 element<HTMLInputElement>('capture').addEventListener('change', (event) => {
@@ -71,7 +80,8 @@ element<HTMLFormElement>('add-site').addEventListener('submit', async (event) =>
 })
 
 element('open-plexo').addEventListener('click', () => {
-  void api.runtime.sendMessage({ wakePlexo: true }).then(() => setTimeout(renderConnection, 4000))
+  launchDesktopApp()
+  window.setTimeout(() => void renderConnection(), 1200)
 })
 
 element('version').textContent = `Extension ${api.runtime.getManifest().version}`
