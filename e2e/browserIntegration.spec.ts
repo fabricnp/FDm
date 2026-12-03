@@ -31,7 +31,7 @@ test('YouTube handoff keeps one video and accepts only video page URLs @smoke', 
   }
 })
 
-async function fixtureBridgePort(electronApp: ElectronApplication) {
+async function fixtureBridgePort(electronApp: ElectronApplication): Promise<number | undefined> {
   // Find the fixture's bridge even if another copy of FDm is open.
   return electronApp.evaluate(
     (_, ports) => {
