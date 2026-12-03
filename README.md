@@ -4,6 +4,10 @@
 
 FDm is a free desktop download manager for Windows, macOS and Linux. Plug in a phone with USB tethering and FDm can use its mobile data alongside your computer’s Wi-Fi. On servers that accept range requests, the two connections download different pieces of the same file in parallel. You can also queue torrents, save video or audio from supported players, and schedule large transfers for later.
 
+<a href="https://get.microsoft.com/installer/download/9phpddfp5z8h?referrer=appbadge" target="_self">
+  <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get Fabric Download Manager from Microsoft" />
+</a>
+
 ## What makes FDm different from Plexo?
 
 FDm builds on **Plexo**, created by **Anmol Kapil** and the Plexo contributors. Plexo supplied the multi-network engine, torrent queue and browser download capture. In the version we forked, you could save a video if you had its file link or the browser started downloading it. FDm adds a way to start from the video you’re watching, even when the page offers only a Play button. [Original project](https://github.com/anmolkapil/plexo) · [Plexo version used for this comparison](https://github.com/anmolkapil/plexo/commit/38680b358eae1f4f781811161c4ec4ad6ca2ed65)
