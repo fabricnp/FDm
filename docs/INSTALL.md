@@ -1,12 +1,14 @@
 # Install FDm and connect your browser
 
-Open [FDm releases](https://github.com/fabricnp/FDm/releases) and expand **Assets** under the version you want. Choose the FDm ZIP named for your platform below. GitHub’s **Source code (zip)** contains the project’s source. If no FDm release is available yet, follow the [source setup](../CONTRIBUTING.md#get-a-development-copy-running).
+For a standalone Windows installer or a build for macOS or Linux, open [FDm releases](https://github.com/fabricnp/FDm/releases) and expand **Assets** under the version you want. Choose the FDm ZIP named for your platform below. GitHub’s **Source code (zip)** contains the project’s source. If no FDm release is available yet, follow the [source setup](../CONTRIBUTING.md#get-a-development-copy-running).
 
 Extract the whole ZIP to a folder you can keep. It contains your installer or Linux package, a ready-to-load `chrome-extension` folder and `INSTALL.txt`. Install the app first, then connect [Microsoft Edge](#connect-microsoft-edge) or [Chrome](#connect-chrome-or-a-chromium-browser).
 
 ## Windows
 
-Download the file ending in `-windows.zip`. The same ZIP works on x64 and ARM64. Right-click the ZIP, select **Extract All**, then open the extracted file ending in `-setup.exe`, choose an installation folder and launch **FDm** from Start.
+[Install Fabric Download Manager from the Microsoft Store](https://apps.microsoft.com/detail/9PHPDDFP5Z8H) on Windows 10 22H2 or Windows 11. Open FDm from Start, then follow the browser setup below. The app can open its extension folder from **Settings → General → Set up Chrome extension**.
+
+For the standalone installer, download the file ending in `-windows.zip`. The same ZIP works on x64 and ARM64. Right-click the ZIP, select **Extract All**, then open the extracted file ending in `-setup.exe`, choose an installation folder and launch **FDm** from Start.
 
 The first FDm installer is unsigned. Windows may show **Windows protected your PC**. If you have verified that the file came from the FDm release you selected and you want to install it, choose **More info → Run anyway**.
 

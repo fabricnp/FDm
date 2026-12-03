@@ -16,7 +16,7 @@ FDm builds on **Plexo**, created by **Anmol Kapil** and the Plexo contributors. 
 
 ## Get FDm
 
-On the [FDm releases page](https://github.com/fabricnp/FDm/releases), download the FDm ZIP for your computer. Choose `-windows.zip` for Windows, `-macos-arm64.zip` or `-macos-x64.zip` for Mac, or the Linux ZIP for your processor and package type. Extract everything. Inside you’ll find the desktop installer or Linux package, a `chrome-extension` folder and a short `INSTALL.txt`. If no release has been published yet, you can run FDm from source.
+On Windows 10 22H2 or Windows 11, [get FDm from the Microsoft Store](https://apps.microsoft.com/detail/9PHPDDFP5Z8H). For standalone installers and builds for other systems, download the FDm ZIP from [GitHub releases](https://github.com/fabricnp/FDm/releases). Choose `-windows.zip` for Windows, `-macos-arm64.zip` or `-macos-x64.zip` for Mac, or the Linux ZIP for your processor and package type. Extract everything. Inside you’ll find the desktop installer or Linux package, a `chrome-extension` folder and a short `INSTALL.txt`. If no release has been published yet, you can run FDm from source.
 
 [Installation and browser setup](docs/INSTALL.md) · [Run from source](CONTRIBUTING.md#get-a-development-copy-running)
 
@@ -34,6 +34,12 @@ Refresh the tab with your recording and click **Download with FDm** on the playe
 - Pause a resumable file download or replace an expired link. YouTube transfers start over when resumed.
 
 For a second connection that stays idle, start with the [network troubleshooting notes](docs/INSTALL.md#using-two-networks).
+
+## FDm in action
+
+![Wi-Fi and USB tethering working together on one download](docs/assets/promo/fdm-two-connections.png)
+
+[How FDm combines connections](docs/assets/promo/fdm-combined-speed.png) · [Files and torrents in one queue](docs/assets/promo/fdm-files-and-torrents.png) · [Per-network speed and data limits](docs/assets/promo/fdm-speed-and-data-limits.png)
 
 ## Privacy and support
 
