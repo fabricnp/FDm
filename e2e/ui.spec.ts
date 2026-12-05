@@ -75,8 +75,9 @@ test.describe('a torrent through the UI', () => {
       await page.getByRole('button', { name: 'Download' }).click()
 
       // Running: its connections are peers, and its blocks pieces.
-      const peers = page.getByRole('button', { name: /^\d+ peers?/ }).first()
-      await expect(peers).toBeVisible()
+      // Zero peers is a valid initial state while the tracker announce is still in flight.
+      const peers = page.getByRole('button', { name: /^[1-9]\d* peers?/ }).first()
+      await expect(peers).toBeVisible({ timeout: 20_000 })
       await peers.click()
       // Numbered by connection, so whichever peers are connected now.
       const peerRow = page
@@ -144,6 +145,9 @@ test.describe('a torrent through the UI', () => {
       const options = { folder: 'Show', pieceLength: 64 * 1024, uploadLimit: 100 * 1024 }
       await swarm.seed(files, options)
       const torrentPath = await torrentFileOnDisk(await swarm.seed(files, options))
+      // A rate cap alone still lets a fast runner finish a file before Pause. Hold piece
+      // delivery until the selection assertions finish, while allowing peers to connect.
+      swarm.limitUpload(0)
       // Main is sent indexes in the torrent's own order, which needn't be the order seeded.
       const probe = await plexo.api.probeUrl(torrentPath)
       if (probe.kind !== 'torrent') throw new Error('Expected torrent metadata')
@@ -190,6 +194,9 @@ test.describe('a torrent through the UI', () => {
       await download.click()
       const started = expectTorrent(await plexo.waitUntil((state) => state.kind === 'torrent'))
       expect(started.files.selected).toEqual(indexesOf('Season 2/c.bin', 'readme.txt'))
+      await plexo.waitUntil((state) => state.kind === 'torrent' && state.status === 'downloading')
+      await page.getByRole('button', { name: 'Pause', exact: true }).click()
+      await expect(page.getByRole('button', { name: 'Resume', exact: true })).toBeVisible()
 
       await page.getByRole('button', { name: /^2 of 4 files/ }).click()
       const running = page.getByRole('group', { name: 'Files' })
@@ -198,6 +205,7 @@ test.describe('a torrent through the UI', () => {
         (await plexo.currentTorrent())?.files.selected
 
       // None would leave nothing: refused, and nothing is sent.
+      await expect(running.getByRole('button', { name: 'None', exact: true })).toBeEnabled()
       await running.getByRole('button', { name: 'None', exact: true }).click()
       await expect(page.getByRole('alert')).toHaveText('Keep at least one file.')
       expect(await selected()).toEqual(indexesOf('Season 2/c.bin', 'readme.txt'))
@@ -213,6 +221,8 @@ test.describe('a torrent through the UI', () => {
       await expect(runningBox(/^c\.bin/)).not.toBeChecked()
       await expect.poll(selected).toEqual(indexesOf('readme.txt'))
 
+      swarm.limitUpload(100 * 1024)
+      await page.getByRole('button', { name: 'Resume', exact: true }).click()
       const done = await plexo.waitForTorrentStatus('completed', 60_000)
       expect(done.files).toEqual({ chosen: 1, total: 4, selected: indexesOf('readme.txt') })
     } finally {
@@ -233,7 +243,9 @@ test.describe('UI journeys @smoke', () => {
       return { minimum: [width, height], size: window.getSize() }
     }, null)
     expect(minimum.minimum).toEqual([720, 620])
-    expect(minimum.size).toEqual(minimum.minimum)
+    // Windows rounds the requested outer size up by a pixel or two at the active DPI.
+    expect(minimum.size[0]).toBeGreaterThanOrEqual(minimum.minimum[0])
+    expect(minimum.size[1]).toBeGreaterThanOrEqual(minimum.minimum[1])
     const origin = await serve({ size: SIZE })
     const reached = origin.hold(0)
     await plexo.start(origin.url(), origin.sha256)

@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import { TITLE_BAR_HEIGHT } from '../theme'
 
 const isMac = window.plexo.platform === 'darwin'
@@ -6,6 +7,7 @@ const isMac = window.plexo.platform === 'darwin'
  * dragged by. The OS's own controls sit over it (see main/index.ts): macOS's traffic lights at
  * the left, Windows' and Linux's minimize/maximize/close at the right. */
 export function TitleBar(): React.JSX.Element {
+  useAppLanguage()
   return (
     <div
       style={{ height: TITLE_BAR_HEIGHT }}
@@ -15,7 +17,7 @@ export function TitleBar(): React.JSX.Element {
       }`}
     >
       <div className="truncate font-sans text-[13px] leading-none font-medium text-[var(--masthead-text)]">
-        Fabric Download Manager
+        {tr('Fabric Download Manager')}
       </div>
     </div>
   )

@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import { isDone, isFailed, type DownloadItem } from '../utils/downloadActions'
 import { TRASH_NAME } from './downloadActionMeta'
 import {
@@ -69,6 +70,7 @@ function RemoveDialogBody({
   error: string | null
   onConfirm: () => void
 }): React.JSX.Element {
+  useAppLanguage()
   const count = items.length
   const one = count === 1
   const anyFailed = items.some(isFailed)
@@ -108,16 +110,16 @@ function RemoveDialogBody({
   return (
     <>
       <AlertDialogHeader>
-        <AlertDialogTitle>{title}</AlertDialogTitle>
-        <AlertDialogDescription>{description}</AlertDialogDescription>
+        <AlertDialogTitle>{tr(title)}</AlertDialogTitle>
+        <AlertDialogDescription>{tr(description)}</AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
         {error && (
           <p role="alert" className="text-[13px] text-destructive">
-            {error}
+            {tr(error)}
           </p>
         )}
-        <AlertDialogCancel disabled={busy}>{dismiss}</AlertDialogCancel>
+        <AlertDialogCancel disabled={busy}>{tr(dismiss)}</AlertDialogCancel>
         <AlertDialogAction
           disabled={busy || count === 0}
           className={buttonVariants({
@@ -130,7 +132,7 @@ function RemoveDialogBody({
             onConfirm()
           }}
         >
-          {confirm}
+          {tr(confirm)}
         </AlertDialogAction>
       </AlertDialogFooter>
     </>

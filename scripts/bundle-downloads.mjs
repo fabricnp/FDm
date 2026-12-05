@@ -1,5 +1,5 @@
 import { createWriteStream } from 'node:fs'
-import { mkdtemp, readFile, rename, rm, stat } from 'node:fs/promises'
+import { mkdtemp, readFile, readdir, rename, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import { fileURLToPath } from 'node:url'
@@ -28,6 +28,7 @@ const extensionFiles = new Set([
   'popup.js',
   'options.js',
   'launch.html',
+  'launch.js',
   'ui.css',
   'palette.css',
   ...Object.values(manifest.icons),
@@ -37,6 +38,8 @@ const extensionFiles = new Set([
   'fonts/Manrope-Variable.woff2',
   'fonts/RobotoMono-Variable.woff2'
 ])
+for (const locale of await readdir(join(chrome, '_locales')))
+  extensionFiles.add(`_locales/${locale}/messages.json`)
 const extension = await Promise.all(
   [...extensionFiles].map(async (name) => [name, await readFile(join(chrome, name))])
 )

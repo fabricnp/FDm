@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Open Fabric Download Manager</title>
+    <title data-i18n="Open Fabric Download Manager">Open Fabric Download Manager</title>
     <link rel="icon" href="icons/icon-32.png" type="image/png" />
     <link rel="stylesheet" href="ui.css" />
     <style>
@@ -39,25 +39,24 @@
         height="40"
         alt=""
       />
-      <h1>Open Fabric Download Manager</h1>
-      <p>
-        The extension is waiting for the desktop app on this computer. Open it below and accept your
-        browser’s launch prompt, or start it from your applications menu.
+      <h1 data-i18n="Open Fabric Download Manager">Open Fabric Download Manager</h1>
+      <p data-i18n="Open FDm, then return to your download.">
+        Open FDm, then return to your download.
       </p>
-      <a class="open" href="fabricdownloadmanager://open">Open Fabric Download Manager</a>
+      <a class="open" href="fabricdownloadmanager://open" data-i18n="Open Fabric Download Manager"
+        >Open Fabric Download Manager</a
+      >
+      <p data-i18n="Check the FDm window before retrying.">Check the FDm window before retrying.</p>
       <p>
-        This tab closes when FDm connects. If it stays open for more than 90 seconds, return to the
-        player and click Download with FDm again.
-      </p>
-      <p>
-        Need the app?
         <a
           href="https://fabricnp.github.io/FDm/#downloads"
           target="_blank"
           rel="noopener noreferrer"
-          >Download the desktop installer</a
+          data-i18n="Download"
+          >Download</a
         >.
       </p>
     </main>
+    <script src="launch.js"></script>
   </body>
 </html>

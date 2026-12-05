@@ -12,6 +12,7 @@ import {
 } from 'electron'
 import { reportFailure, reportingAvailability, setReporting } from '../reporting'
 import { IpcChannels } from '../../shared/ipc-channels'
+import { translateText } from '../../shared/i18n'
 import type { IpcContract } from '../../shared/ipc-contract'
 import {
   DEFAULT_SLOW_MODE_SPEED,
@@ -47,6 +48,10 @@ import {
 } from '../settings'
 import { showUpdateMenu, updateState } from '../updater'
 import { chromeExtensionFolder } from '../chromeExtension'
+
+// The published ZIP is also available to builds that omit the unpacked extension.
+const CHROME_EXTENSION_ZIP =
+  'https://github.com/fabricnp/FDm/releases/download/v1.0.0-rc.24/FDm-Chrome-1.1.8.zip'
 
 async function openNetworkSettings(): Promise<void> {
   if (process.platform === 'win32') {
@@ -179,6 +184,7 @@ export function registerIpcHandlers(getWindow: () => BrowserWindow | null): Down
         ]))
       event.returnValue = {
         v1ErrorReporting: settings.v1ErrorReporting,
+        language: settings.language ?? 'en',
         reportingAvailability: reportingAvailability(),
         downloadSchedule: settings.downloadSchedule,
         homeDir: getHomeDir(),
@@ -214,6 +220,10 @@ export function registerIpcHandlers(getWindow: () => BrowserWindow | null): Down
 
   handle('openChromeExtensionFolder', async () => {
     const folder = await chromeExtensionFolder()
+    if (folder === null) {
+      await shell.openExternal(CHROME_EXTENSION_ZIP)
+      return null
+    }
     await stat(join(folder, 'manifest.json'))
     const error = await shell.openPath(folder)
     if (error) throw new Error(error)
@@ -248,7 +258,7 @@ export function registerIpcHandlers(getWindow: () => BrowserWindow | null): Down
     const result = await dialog.showOpenDialog(window, {
       properties: ['openFile'],
       filters: [
-        { name: 'Torrent or NZB', extensions: ['torrent', 'nzb'] },
+        { name: translateText('Torrent or NZB'), extensions: ['torrent', 'nzb'] },
         { name: 'Torrent', extensions: ['torrent'] },
         { name: 'NZB', extensions: ['nzb'] }
       ]

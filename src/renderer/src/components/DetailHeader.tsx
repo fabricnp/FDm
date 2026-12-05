@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import { ChevronLeft } from 'lucide-react'
 import { useState } from 'react'
 import { useAppStore } from '../store/useAppStore'
@@ -16,6 +17,7 @@ import { Button } from './ui/button'
  * list on the left; on the right the ways out (Cancel while it's unfinished; Remove, and Move to
  * Trash, after) and what the download can do next. They're what its row and its menu offer, from the same list. */
 export function DetailHeader({ download }: { download: DownloadItem }): React.JSX.Element {
+  useAppLanguage()
   const setView = useAppStore((store) => store.setView)
   const { perform } = useDownloadActions()
   const { busy } = useDownloadActionsState()
@@ -48,7 +50,7 @@ export function DetailHeader({ download }: { download: DownloadItem }): React.JS
         disabled={isWorking || (busy && manage.includes(id))}
         onClick={() => run(id)}
       >
-        {isWorking && meta.working ? meta.working : meta.label}
+        {tr(isWorking && meta.working ? meta.working : meta.label)}
       </Button>
     )
   }
@@ -58,10 +60,10 @@ export function DetailHeader({ download }: { download: DownloadItem }): React.JS
       <button
         type="button"
         onClick={() => setView({ name: 'list' })}
-        className="-ml-2 flex items-center gap-1 rounded-md px-1.5 py-1 font-sans text-[15px] leading-none font-medium text-[var(--text-secondary)] hover:text-foreground"
+        className="-ms-2 flex items-center gap-1 rounded-md px-1.5 py-1 font-sans text-[15px] leading-none font-medium text-[var(--text-secondary)] hover:text-foreground"
       >
-        <ChevronLeft className="size-4.5" />
-        Downloads
+        <ChevronLeft className="size-4.5 rtl:rotate-180" />
+        {tr('Downloads')}
       </button>
       <div className="flex-1" />
       {manage.map((id) => button(id, ACTION_META[id].destructive ? 'destructive' : 'secondary'))}

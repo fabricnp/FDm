@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import { Fragment } from 'react'
 import { availableActions, type DownloadItem } from '../utils/downloadActions'
 import { useDownloadActions } from './downloadActionsContext'
@@ -25,6 +26,7 @@ export function DownloadContextMenu({
   chosen: DownloadItem[]
   children: React.ReactNode
 }): React.JSX.Element {
+  useAppLanguage()
   const { perform } = useDownloadActions()
   const groups = availableActions(selected ? chosen : [item])
   return (
@@ -45,7 +47,7 @@ export function DownloadContextMenu({
                   onClick={() => void perform(id, targets)}
                 >
                   <meta.icon aria-hidden />
-                  {menuLabel(id, targets)}
+                  {tr(menuLabel(id, targets))}
                 </ContextMenuItem>
               )
             })}

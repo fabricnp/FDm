@@ -255,14 +255,46 @@ test('Chrome setup can be reopened in Settings and reveals the installable exten
   })
   await plexo.page.getByRole('button', { name: 'Settings', exact: true }).click()
   const dialog = plexo.page.getByRole('dialog', { name: 'Settings' })
+  await expect(dialog.getByRole('heading', { name: 'Install Extension' })).toBeVisible()
+  await expect(
+    dialog.getByRole('link', { name: 'Set up Microsoft Edge extension' })
+  ).toHaveAttribute(
+    'href',
+    'https://microsoftedge.microsoft.com/addons/detail/download-with-fdm/lkiejhnfiocmimfckameljodcggjdhan'
+  )
   await dialog.getByRole('button', { name: 'Set up Chrome extension' }).click()
   await expect(dialog.getByText('Load unpacked', { exact: true })).toBeVisible()
   const folder = await dialog.locator('code.select-all').innerText()
   const manifest = JSON.parse(await readFile(join(folder, 'manifest.json'), 'utf8'))
-  expect(manifest.name).toBe('Download with FDm')
+  expect(manifest.name).toBe('__MSG_extensionName__')
+  const locale = JSON.parse(
+    await readFile(join(folder, '_locales', manifest.default_locale, 'messages.json'), 'utf8')
+  )
+  expect(locale.extensionName.message).toBe('Download with FDm')
   expect(manifest.content_scripts[0].matches).toEqual(['http://*/*', 'https://*/*'])
   expect(manifest.content_scripts[0].all_frames).toBe(true)
   expect(await readFile(join(folder, 'media.js'), 'utf8')).toContain('Download with FDm')
+})
+
+test('Chrome setup opens the release ZIP when the extension is not bundled @smoke', async ({
+  plexo
+}, testInfo) => {
+  await plexo.electronApp.evaluate(({ app, shell }, appPath) => {
+    app.getAppPath = () => appPath
+    shell.openPath = async () => 'The bundled folder is missing'
+    shell.openExternal = async (url) => {
+      if (
+        url !==
+        'https://github.com/fabricnp/FDm/releases/download/v1.0.0-rc.24/FDm-Chrome-1.1.8.zip'
+      )
+        throw new Error('Unexpected extension URL')
+    }
+  }, testInfo.outputPath('app-without-extension'))
+  await plexo.page.getByRole('button', { name: 'Settings', exact: true }).click()
+  const dialog = plexo.page.getByRole('dialog', { name: 'Settings' })
+  await dialog.getByRole('button', { name: 'Set up Chrome extension' }).click()
+  await expect(dialog.getByText('Extract the Chrome extension ZIP from GitHub.')).toBeVisible()
+  await expect(dialog.getByText('Load unpacked', { exact: true })).toBeVisible()
 })
 
 test('a relocated bundle updates the existing Chrome extension folder @smoke', async () => {

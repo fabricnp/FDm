@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import type {
   HttpBlockState,
   HttpStreamState,
@@ -61,6 +62,7 @@ function ProgressBar({
   label: string
   className: string
 }): React.JSX.Element {
+  useAppLanguage()
   return (
     <div
       role="cell"
@@ -68,7 +70,7 @@ function ProgressBar({
     >
       <div
         role="progressbar"
-        aria-label={label}
+        aria-label={tr(label)}
         aria-valuenow={Math.round(percent)}
         className="h-full w-full"
       >
@@ -117,6 +119,7 @@ function HttpStreamRows({
   blocks?: (HttpBlockState | NzbSegmentState)[]
   usenet?: boolean
 }): React.JSX.Element {
+  useAppLanguage()
   const formatSpeed = useFormatSpeed()
   const [name, unit] = usenet ? ['Connection', 'Article'] : ['Stream', 'Chunk']
   return (
@@ -137,7 +140,7 @@ function HttpStreamRows({
             key={stream.id}
             className={`${rowClass} border-[var(--border-subtle)] bg-card py-[6px] font-mono text-[11px] leading-[1.2] ${index === 0 ? 'border-t-[0.5px] pt-[9px]' : ''} ${index === group.streams.length - 1 ? 'border-b-[0.5px] pb-[11px]' : ''}`}
           >
-            <div role="cell" className="flex justify-center pl-5">
+            <div role="cell" className="flex justify-center ps-5">
               <div
                 className="size-[5px] rounded-full"
                 style={{
@@ -148,11 +151,11 @@ function HttpStreamRows({
             </div>
             <div role="cell" className="flex min-w-0 items-center gap-[6px]">
               <span className="font-medium whitespace-nowrap text-foreground">
-                {name} #{index + 1}
+                {tr(name)} #{index + 1}
               </span>
               {progress.block && (
                 <span className="rounded-[3px] border-[0.5px] border-border bg-secondary px-[4.5px] py-[1.5px] text-[9px] leading-none whitespace-nowrap text-muted-foreground">
-                  {unit} #{progress.block.index + 1}
+                  {tr(unit)} #{progress.block.index + 1}
                 </span>
               )}
               {/* A lit dot and a speed say it's fetching; only what isn't the usual gets a word. */}
@@ -167,14 +170,16 @@ function HttpStreamRows({
                         tabIndex={0}
                         className="h-[13px] rounded-[3px] px-[5px] py-px text-[9px] font-semibold tracking-[0.04em] outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                       >
-                        {stream.hedge ? 'BACKUP' : 'SPLIT'}
+                        {tr(stream.hedge ? 'BACKUP' : 'SPLIT')}
                       </ColorBadge>
                     }
                   />
                   <TooltipContent>
-                    {stream.hedge
-                      ? 'Racing another stream for this chunk, which was running slowly'
-                      : 'Fetching the far part of this chunk, so another stream doesn’t have to'}
+                    {tr(
+                      stream.hedge
+                        ? 'Racing another stream for this chunk, which was running slowly'
+                        : 'Fetching the far part of this chunk, so another stream doesn’t have to'
+                    )}
                   </TooltipContent>
                 </Tooltip>
               ) : (
@@ -182,38 +187,38 @@ function HttpStreamRows({
                   <span
                     className={`text-[9.5px] ${stream.status === 'retrying' ? 'text-destructive' : 'text-muted-foreground'}`}
                   >
-                    {status}
+                    {tr(status)}
                   </span>
                 )
               )}
             </div>
             <ProgressBar
               className="h-[5px]"
-              label={`${name} #${index + 1} progress`}
+              label={tr(`${name} #${index + 1} progress`)}
               percent={progress.percent}
               color={visual.solid}
             />
             <div
               role="cell"
-              className="text-right font-mono text-[11px] leading-none font-medium tabular-nums"
+              className="text-end font-mono text-[11px] leading-none font-medium tabular-nums"
               style={{
                 color: progress.done ? visual.text : active ? 'var(--text)' : 'var(--text-tertiary)'
               }}
             >
-              {shareOf(stream.bytesDownloaded, group.bytesDownloaded)}
+              {tr(shareOf(stream.bytesDownloaded, group.bytesDownloaded))}
             </div>
             <div
               role="cell"
-              className="text-right font-mono text-[11px] leading-none font-medium whitespace-nowrap tabular-nums"
+              className="text-end font-mono text-[11px] leading-none font-medium whitespace-nowrap tabular-nums"
               style={{ color: active ? visual.text : 'var(--text-tertiary)' }}
             >
-              {active ? formatSpeed(stream.speedBytesPerSec) : '—'}
+              {tr(active ? formatSpeed(stream.speedBytesPerSec) : '—')}
             </div>
             <div
               role="cell"
-              className="pr-5 text-right font-mono text-[11px] leading-none whitespace-nowrap text-[var(--text-secondary)] tabular-nums"
+              className="pe-5 text-end font-mono text-[11px] leading-none whitespace-nowrap text-[var(--text-secondary)] tabular-nums"
             >
-              {formatBytes(stream.bytesDownloaded)}
+              {tr(formatBytes(stream.bytesDownloaded))}
             </div>
           </div>
         )
@@ -239,21 +244,28 @@ function SpeedOfLimit({
   limit: number
   unit: SpeedUnit
 }): React.JSX.Element {
+  useAppLanguage()
   const [value, max] = formatSpeedOfLimit(speed, limit, unit)
   return (
     <Tooltip>
       <TooltipTrigger
         render={
           <span>
-            {value}
+            {tr(value)}
             <span className="font-medium text-muted-foreground">
-              <span className="sr-only">, limited to {max}</span>
-              <span aria-hidden> / {max}</span>
+              <span className="sr-only">
+                {tr(', limited to ')}
+                {tr(max)}
+              </span>
+              <span aria-hidden> / {tr(max)}</span>
             </span>
           </span>
         }
       />
-      <TooltipContent>Limited to {max}</TooltipContent>
+      <TooltipContent>
+        {tr('Limited to ')}
+        {tr(max)}
+      </TooltipContent>
     </Tooltip>
   )
 }
@@ -270,18 +282,19 @@ function TwoWay({
   showUp: boolean
   labels: [string, string]
 }): React.JSX.Element {
+  useAppLanguage()
   return (
     <>
       <div>
-        <span className="sr-only">{labels[0]} </span>
+        <span className="sr-only">{tr(labels[0])} </span>
         {showUp && <span aria-hidden>↓ </span>}
         {down}
       </div>
       {showUp && (
         <div className="text-muted-foreground">
-          <span className="sr-only">{labels[1]} </span>
+          <span className="sr-only">{tr(labels[1])} </span>
           <span aria-hidden>↑ </span>
-          {up}
+          {tr(up)}
         </div>
       )}
     </>
@@ -295,6 +308,7 @@ function PeerRows({
   group: TorrentNetworkGroup
   visual: NetworkVisual
 }): React.JSX.Element {
+  useAppLanguage()
   const formatSpeed = useFormatSpeed()
   // What the network's peers have sent between them: each one's share of it.
   const received = group.peers.reduce((sum, peer) => sum + peer.bytesDownloaded, 0)
@@ -309,11 +323,11 @@ function PeerRows({
             key={peer.id}
             className={`${rowClass} border-[var(--border-subtle)] bg-card py-[6px] font-mono text-[11px] leading-[1.2] ${index === 0 ? 'border-t-[0.5px] pt-[9px]' : ''} ${index === group.peers.length - 1 ? 'border-b-[0.5px] pb-[11px]' : ''}`}
           >
-            <div role="cell" className="flex justify-center pl-5">
+            <div role="cell" className="flex justify-center ps-5">
               {/* Its state, with its speed: no word needed beside it. */}
               <div
                 role="img"
-                aria-label={receiving ? 'Receiving' : 'Idle'}
+                aria-label={tr(receiving ? 'Receiving' : 'Idle')}
                 className="size-[5px] rounded-full"
                 style={{
                   background: receiving ? visual.solid : 'var(--icon-muted)',
@@ -325,7 +339,8 @@ function PeerRows({
               <span className="font-medium whitespace-nowrap text-foreground">
                 {/* Unique in the download: a number is never another peer's, here or on
                     another network. */}
-                Peer #{peer.id + 1}
+                {tr('Peer #')}
+                {peer.id + 1}
               </span>
               {/* The client it runs, as a stream shows its chunk. */}
               {peer.client && (
@@ -341,14 +356,14 @@ function PeerRows({
             </div>
             <div
               role="cell"
-              className="text-right font-mono text-[11px] leading-none font-medium tabular-nums"
+              className="text-end font-mono text-[11px] leading-none font-medium tabular-nums"
               style={{ color: receiving ? 'var(--text)' : 'var(--text-tertiary)' }}
             >
-              {shareOf(peer.bytesDownloaded, received)}
+              {tr(shareOf(peer.bytesDownloaded, received))}
             </div>
             <div
               role="cell"
-              className="text-right font-mono text-[11px] leading-[1.35] font-medium whitespace-nowrap tabular-nums"
+              className="text-end font-mono text-[11px] leading-[1.35] font-medium whitespace-nowrap tabular-nums"
               style={{ color: receiving ? visual.text : 'var(--text-tertiary)' }}
             >
               <TwoWay
@@ -362,7 +377,7 @@ function PeerRows({
             </div>
             <div
               role="cell"
-              className="pr-5 text-right font-mono text-[11px] leading-[1.35] whitespace-nowrap text-[var(--text-secondary)] tabular-nums"
+              className="pe-5 text-end font-mono text-[11px] leading-[1.35] whitespace-nowrap text-[var(--text-secondary)] tabular-nums"
             >
               <TwoWay
                 down={formatBytes(peer.bytesDownloaded)}
@@ -387,6 +402,7 @@ export function NetworkRow({
   usenet = false,
   onSwitch
 }: NetworkRowProps): React.JSX.Element {
+  useAppLanguage()
   const formatSpeed = useFormatSpeed()
   const speedUnit = useAppStore((store) => store.speedUnit)
   const speedLimit = useAppStore((store) => store.networkPreferences[group.id]?.speedLimit)
@@ -408,8 +424,8 @@ export function NetworkRow({
       >
         <div
           role="cell"
-          aria-label={hasError ? 'Error' : isActive ? 'Active' : 'Idle'}
-          className="ml-5 size-2 rounded-full"
+          aria-label={tr(hasError ? 'Error' : isActive ? 'Active' : 'Idle')}
+          className="ms-5 size-2 rounded-full"
           style={{
             background: hasError ? DANGER : visual.solid,
             animation: isActive ? 'plexo-glow 1.8s infinite' : undefined,
@@ -420,7 +436,7 @@ export function NetworkRow({
           <Checkbox
             checked={group.enabled}
             onCheckedChange={(checked) => onSwitch(checked)}
-            aria-label={`Use ${visual.name}`}
+            aria-label={tr(`Use ${visual.name}`)}
             className="shrink-0 data-checked:border-transparent"
             style={group.enabled ? { background: visual.solid, color: visual.onSolid } : undefined}
           />
@@ -440,7 +456,8 @@ export function NetworkRow({
               text={visual.text}
               className="h-[15px] rounded-[3px] px-[5px] py-px font-mono text-[8.5px] font-semibold tracking-[0.06em] uppercase"
             >
-              PROXY · {proxy!.type}
+              {tr('PROXY · ')}
+              {tr(proxy!.type)}
             </ColorBadge>
           )}
           {connections.length > 0 && (
@@ -452,10 +469,9 @@ export function NetworkRow({
               aria-expanded={expanded}
               className="h-auto cursor-default rounded-[4px] border-[0.5px] bg-card px-[7px] py-[3px] font-mono text-[10.5px] leading-none font-medium text-[var(--text-secondary)] aria-expanded:bg-secondary dark:bg-card"
             >
-              {connections.length} {noun}
-              {connections.length === 1 ? '' : 's'}{' '}
+              {connections.length} {tr(connections.length === 1 ? noun : `${noun}s`)}{' '}
               <span aria-hidden className="text-[7.5px] opacity-75">
-                {expanded ? '▲' : '▼'}
+                {tr(expanded ? '▲' : '▼')}
               </span>
             </Button>
           )}
@@ -467,17 +483,17 @@ export function NetworkRow({
                     tabIndex={group.error ? 0 : undefined}
                     className={`rounded-sm font-mono text-[10px] whitespace-nowrap outline-none ${hasError ? 'text-destructive' : 'text-muted-foreground'}`}
                   >
-                    {networkStatusText(group.status, group.transfer)}
+                    {tr(networkStatusText(group.status, group.transfer))}
                   </span>
                 }
               />
-              <TooltipContent>{group.error && describeError(group.error)}</TooltipContent>
+              <TooltipContent>{tr(group.error && describeError(group.error))}</TooltipContent>
             </Tooltip>
           )}
         </div>
         <ProgressBar
           className="h-1.5"
-          label={`${visual.name} progress`}
+          label={tr(`${visual.name} progress`)}
           percent={
             totalBytes && totalBytes > 0
               ? Math.min(100, (group.bytesDownloaded / totalBytes) * 100)
@@ -487,14 +503,14 @@ export function NetworkRow({
         />
         <div
           role="cell"
-          className="text-right font-mono text-[11.5px] leading-none font-medium tabular-nums"
+          className="text-end font-mono text-[11.5px] leading-none font-medium tabular-nums"
           style={{ color: sharePercent > 0 ? 'var(--text)' : 'var(--text-tertiary)' }}
         >
-          {shareLabel}
+          {tr(shareLabel)}
         </div>
         <div
           role="cell"
-          className="text-right font-mono text-[11px] leading-[1.35] font-semibold whitespace-nowrap tabular-nums"
+          className="text-end font-mono text-[11px] leading-[1.35] font-semibold whitespace-nowrap tabular-nums"
           style={{ color: isActive ? visual.text : 'var(--text-tertiary)' }}
         >
           <TwoWay
@@ -526,7 +542,7 @@ export function NetworkRow({
         </div>
         <div
           role="cell"
-          className="pr-5 text-right font-mono text-[11.5px] leading-[1.35] text-[var(--text-secondary)] tabular-nums"
+          className="pe-5 text-end font-mono text-[11.5px] leading-[1.35] text-[var(--text-secondary)] tabular-nums"
         >
           <TwoWay
             down={formatBytes(group.bytesDownloaded)}

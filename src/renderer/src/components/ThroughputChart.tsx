@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import { SPEED_HISTORY_SECONDS } from '@shared/types'
 import { useState } from 'react'
 import { useFormatSpeed } from '../hooks/useFormatSpeed'
@@ -24,6 +25,7 @@ export function ThroughputChart({
   historyByInterface,
   endsAt = 'now'
 }: ThroughputChartProps): React.JSX.Element {
+  useAppLanguage()
   const formatSpeed = useFormatSpeed()
   const speedUnit = useAppStore((store) => store.speedUnit)
   // The second under the pointer, as a slot of the minute (0 = a minute ago, last = now).
@@ -81,20 +83,20 @@ export function ThroughputChart({
 
   return (
     // Clear of the heading above: the top label centres on the top gridline, so it rises above it.
-    <div className="mt-4 flex gap-2">
+    <div dir="ltr" className="mt-4 flex gap-2">
       {/* The scale, beside the plot rather than over the fills, where it would be hard to read.
           Each number with its unit, so any one reads on its own. */}
-      <div className="shrink-0 text-right">
+      <div className="shrink-0 text-end">
         <div className="relative h-[104px]">
           {/* The widest label, invisible, gives the column its width. */}
-          <span className={`invisible block ${labelClass}`}>{ticks.at(-1)?.label}</span>
+          <span className={`invisible block ${labelClass}`}>{tr(ticks.at(-1)?.label)}</span>
           {ticks.map((tick) => (
             <span
               key={tick.value}
               className={`absolute right-0 -translate-y-1/2 ${labelClass}`}
               style={{ top: `${(1 - tick.value / top) * 100}%` }}
             >
-              {tick.label}
+              {tr(tick.label)}
             </span>
           ))}
         </div>
@@ -114,7 +116,9 @@ export function ThroughputChart({
             preserveAspectRatio="none"
             className="block h-full w-full"
             role="img"
-            aria-label={`Combined throughput over the last minute. Currently ${formatSpeed(latestTotal)}, fastest ${formatSpeed(peakTotal)}.`}
+            aria-label={tr(
+              `Combined throughput over the last minute. Currently ${formatSpeed(latestTotal)}, fastest ${formatSpeed(peakTotal)}.`
+            )}
           >
             {/* Muted ink at low opacity: quiet but seen in either theme, where --border all but
                 vanished against the dark band. */}
@@ -166,20 +170,26 @@ export function ThroughputChart({
               >
                 <span className="text-[10px] text-muted-foreground">
                   {secondsAgo === 0
-                    ? `${endsAt[0].toUpperCase()}${endsAt.slice(1)}`
-                    : `${secondsAgo}s ${endsAt === 'now' ? 'ago' : `before the ${endsAt}`}`}
+                    ? tr(endsAt === 'now' ? 'Now' : endsAt === 'pause' ? 'Pause' : 'End')
+                    : tr(
+                        endsAt === 'now'
+                          ? `${secondsAgo}s ago`
+                          : endsAt === 'pause'
+                            ? `${secondsAgo}s before the pause`
+                            : `${secondsAgo}s before the end`
+                      )}
                 </span>
                 {order.map((entry) => (
                   <span key={entry.interfaceId} className="flex items-center gap-2">
                     <span className="size-2 rounded-full" style={{ background: entry.solid }} />
                     <span className="flex-1 truncate font-sans text-[11.5px]">{entry.name}</span>
-                    {formatSpeed(historyByInterface[entry.interfaceId]?.[readout] ?? 0)}
+                    {tr(formatSpeed(historyByInterface[entry.interfaceId]?.[readout] ?? 0))}
                   </span>
                 ))}
                 {order.length > 1 && (
                   <span className="flex items-center gap-2 border-t-[0.5px] border-border pt-1">
-                    <span className="flex-1 font-sans text-[11.5px]">Total</span>
-                    {formatSpeed(totals[readout])}
+                    <span className="flex-1 font-sans text-[11.5px]">{tr('Total')}</span>
+                    {tr(formatSpeed(totals[readout]))}
                   </span>
                 )}
               </div>
@@ -188,9 +198,15 @@ export function ThroughputChart({
         </div>
         <div className={`mt-1 flex justify-between ${labelClass}`}>
           <span>
-            {SPEED_HISTORY_SECONDS}s {endsAt === 'now' ? 'ago' : `before the ${endsAt}`}
+            {tr(
+              endsAt === 'now'
+                ? `${SPEED_HISTORY_SECONDS}s ago`
+                : endsAt === 'pause'
+                  ? `${SPEED_HISTORY_SECONDS}s before the pause`
+                  : `${SPEED_HISTORY_SECONDS}s before the end`
+            )}
           </span>
-          <span>{endsAt}</span>
+          <span>{tr(endsAt)}</span>
         </div>
       </div>
     </div>

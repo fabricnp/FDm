@@ -31,6 +31,7 @@ export function TruncatedText({
       <TooltipTrigger
         render={
           <span
+            dir="auto"
             ref={setNode}
             // Focusable only when actually truncated — untruncated text has nothing more to
             // reveal, and a keyboard user needs some way to reach the tooltip a mouse user gets
@@ -44,7 +45,9 @@ export function TruncatedText({
           </span>
         }
       />
-      <TooltipContent>{tooltipText}</TooltipContent>
+      <TooltipContent>
+        <bdi>{tooltipText}</bdi>
+      </TooltipContent>
     </Tooltip>
   )
 }

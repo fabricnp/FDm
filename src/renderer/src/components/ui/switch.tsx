@@ -13,7 +13,7 @@ function Switch({ className, ...props }: SwitchPrimitive.Root.Props): React.JSX.
     >
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
-        className="pointer-events-none block size-4 rounded-full bg-white shadow-sm transition-transform data-checked:translate-x-4 data-checked:bg-[var(--color-wifi-onsolid)]"
+        className="pointer-events-none block size-4 rounded-full bg-white shadow-sm transition-transform data-checked:translate-x-4 rtl:data-checked:-translate-x-4 data-checked:bg-[var(--color-wifi-onsolid)]"
       />
     </SwitchPrimitive.Root>
   )

@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import { useEffect, useState } from 'react'
 import { useAppStore } from '../store/useAppStore'
 import {
@@ -12,6 +13,7 @@ import {
 
 /** Only warn once there's a second network that won't get used. */
 export function NetworkBindingDialog(): React.JSX.Element {
+  useAppLanguage()
   const networkCount = useAppStore((store) => store.interfaces.length)
   const [supported, setSupported] = useState(true)
   const [dismissed, setDismissed] = useState(false)
@@ -29,15 +31,17 @@ export function NetworkBindingDialog(): React.JSX.Element {
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Only your default network can be used</AlertDialogTitle>
+          <AlertDialogTitle>{tr('Only your default network can be used')}</AlertDialogTitle>
           <AlertDialogDescription>
-            FDm couldn&apos;t bind connections to individual networks. Downloads will use your
-            system&apos;s routing instead, so the other networks may not add speed.
-            {window.plexo.platform === 'linux' && ' On Linux, this requires kernel 5.7 or newer.'}
+            {tr(
+              "FDm couldn't bind connections to individual networks. Downloads will use your system's routing instead, so the other networks may not add speed."
+            )}
+            {window.plexo.platform === 'linux' &&
+              tr(' On Linux, this requires kernel 5.7 or newer.')}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogAction>Got it</AlertDialogAction>
+          <AlertDialogAction>{tr('Got it')}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

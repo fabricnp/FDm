@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import type { DownloadState } from '@shared/types'
 import { useState } from 'react'
 import { describeError, formatBytes } from '../utils/format'
@@ -21,6 +22,7 @@ export function FixLinkDialog({
   download: DownloadState | null
   onClose: () => void
 }): React.JSX.Element {
+  useAppLanguage()
   const [url, setUrl] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [fixing, setFixing] = useState(false)
@@ -53,10 +55,12 @@ export function FixLinkDialog({
     >
       <DialogContent showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle>Paste a new link</DialogTitle>
+          <DialogTitle>{tr('Paste a new link')}</DialogTitle>
           <DialogDescription>
-            {download &&
-              `Paste a new link to the same file: ${download.fileName}${download.totalBytes > 0 ? ` (${formatBytes(download.totalBytes)})` : ''}. FDm resumes from where the download stopped.`}
+            {tr(
+              download &&
+                `Paste a new link to the same file: ${download.fileName}${download.totalBytes > 0 ? ` (${formatBytes(download.totalBytes)})` : ''}. FDm resumes from where the download stopped.`
+            )}
             {download?.kind === 'http' &&
               download.fromBrowser &&
               ` Or download it again in ${download.fromBrowser} and choose Resume it.`}
@@ -71,19 +75,19 @@ export function FixLinkDialog({
         >
           <Input
             autoFocus
-            aria-label="New link"
+            aria-label={tr('New link')}
             placeholder="https://…"
             value={url}
             onChange={(event) => setUrl(event.target.value)}
             className="font-mono"
           />
-          {error && <div className="text-[12px] text-[var(--color-danger)]">{error}</div>}
+          {error && <div className="text-[12px] text-[var(--color-danger)]">{tr(error)}</div>}
           <DialogFooter>
             <Button type="button" variant="secondary" onClick={close}>
-              Cancel
+              {tr('Cancel')}
             </Button>
             <Button type="submit" disabled={fixing || !url.trim()}>
-              {fixing ? 'Checking' : 'Continue download'}
+              {tr(fixing ? 'Checking' : 'Continue download')}
             </Button>
           </DialogFooter>
         </form>
