@@ -1,7 +1,8 @@
 import { youtubeFileName, youtubeSelection, youtubeVideoUrl } from '../../shared/youtube'
 import { reportFailure } from '../reporting'
 import { trashDownload } from './trashDownload'
-import { describeError } from '../../shared/errors'
+import { describeLocalizedError as describeError } from '../../shared/errors'
+import { translateText as tr } from '../../shared/i18n'
 import { randomUUID } from 'node:crypto'
 import { lstat, readFile, readdir, rename, rm, stat, statfs, writeFile } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, sep } from 'node:path'
@@ -2395,7 +2396,7 @@ export class DownloadManager {
       await runtime.file.discardLeftover().catch(() => {})
       this.notify(
         'Download complete',
-        `${runtime.state.fileName} has finished downloading. Click to show in folder.`,
+        tr(`${runtime.state.fileName} has finished downloading. Click to show in folder.`),
         runtime.state.id
       )
     } catch (error) {
@@ -2590,7 +2591,7 @@ export class DownloadManager {
   private notify(title: string, body: string, downloadId?: string): void {
     if (testKnobs.userDataDir || !Notification.isSupported()) return
     try {
-      const notification = new Notification({ title, body, icon: appIcon })
+      const notification = new Notification({ title: tr(title), body, icon: appIcon })
       notification.on('click', () => {
         const showWindow = (): void => {
           const window = this.getWindow()

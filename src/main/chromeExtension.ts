@@ -30,10 +30,12 @@ export async function syncChromeExtension(bundle: string, userData: string): Pro
 
 let preparing: Promise<string> | undefined
 
-export function chromeExtensionFolder(): Promise<string> {
-  if (!app.isPackaged) return Promise.resolve(join(app.getAppPath(), 'extension/dist/chrome'))
-  const bundle = join(process.resourcesPath, 'chrome-extension')
-  if (process.platform === 'win32' && !process.windowsStore) return Promise.resolve(bundle)
+export async function chromeExtensionFolder(): Promise<string | null> {
+  const bundle = app.isPackaged
+    ? join(process.resourcesPath, 'chrome-extension')
+    : join(app.getAppPath(), 'extension/dist/chrome')
+  if (!(await pathExists(join(bundle, 'manifest.json')))) return null
+  if (!app.isPackaged || (process.platform === 'win32' && !process.windowsStore)) return bundle
   // Store updates replace the versioned WindowsApps folder. Chrome needs a path it can
   // still open from outside the package after the next update.
   const root = process.windowsStore

@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
+import { writeBrowserLocales } from './build-locales.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const out = join(root, 'dist')
@@ -10,7 +11,7 @@ const scripts = join(out, 'scripts')
 await rm(out, { recursive: true, force: true })
 
 // One self-contained script each: Firefox's background script can't load modules.
-for (const name of ['background', 'popup', 'options', 'media']) {
+for (const name of ['background', 'popup', 'options', 'media', 'launch']) {
   await build({
     configFile: false,
     root,
@@ -47,7 +48,7 @@ const manifests = {
     browser_specific_settings: {
       gecko: {
         id: 'browser@fabricdownloadmanager.local',
-        strict_min_version: '121.0',
+        strict_min_version: '140.0',
         // Everything goes to the local app on 127.0.0.1; nothing leaves the device.
         data_collection_permissions: { required: ['none'] }
       }
@@ -64,6 +65,7 @@ for (const [browser, manifest] of Object.entries(manifests)) {
   }
   await cp(join(root, '../src/shared/palette.css'), join(dir, 'palette.css'))
   await cp(join(root, 'icons'), join(dir, 'icons'), { recursive: true })
+  await writeBrowserLocales(dir, browser)
   await cp(join(root, '../src/renderer/src/assets/fonts'), join(dir, 'fonts'), { recursive: true })
   await writeFile(join(dir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
 }

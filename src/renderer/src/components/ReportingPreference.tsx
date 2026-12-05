@@ -1,3 +1,5 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
+import { useTranslation } from '../i18n'
 import { useState } from 'react'
 import { useAppStore } from '../store/useAppStore'
 import { ChromeSetup } from './ChromeSetup'
@@ -14,12 +16,13 @@ function ReportingPreference({
   disabled: boolean
   change: (checked: boolean) => void
 }): React.JSX.Element {
+  const t = useTranslation()
   const availability = window.plexo.initialState.reportingAvailability
   const forcedOff = availability === 'do-not-track'
   return (
     <section className="grid gap-2">
       <label className="flex items-center justify-between gap-3 font-medium">
-        Send error reports to Sentry
+        {t('Send error reports to Sentry')}
         <Switch
           checked={!forcedOff && checked}
           disabled={forcedOff || disabled}
@@ -27,20 +30,24 @@ function ReportingPreference({
         />
       </label>
       <p className="text-sm text-muted-foreground">
-        {forcedOff
-          ? 'DO_NOT_TRACK=1 has turned reporting off.'
-          : availability === 'unconfigured'
-            ? 'This build has no reporting destination. Your preference will carry over to updates.'
-            : 'Help the FDm contributors diagnose crashes, failed downloads and network problems.'}
+        {tr(
+          forcedOff
+            ? t('DO_NOT_TRACK=1 has turned reporting off.')
+            : availability === 'unconfigured'
+              ? t(
+                  'This build has no reporting destination. Your preference will carry over to updates.'
+                )
+              : t(
+                  'Help the FDm contributors diagnose crashes, failed downloads and network problems.'
+                )
+        )}
       </p>
       <details className="text-sm">
-        <summary className="cursor-pointer font-medium">What’s sent</summary>
+        <summary className="cursor-pointer font-medium">{t('What’s sent')}</summary>
         <p className="mt-2 text-muted-foreground">
-          Reports include the FDm version, operating system, processor architecture, affected
-          operation and error category. Unexpected errors can include positions in FDm’s own code.
-          Links, file names and paths, network names, credentials and download contents stay
-          private. Sentry receives your IP address with the connection. FDm asks Sentry to leave it
-          out of the report.
+          {t(
+            'Reports include the FDm version, operating system, processor architecture, affected operation and error category. Unexpected errors can include positions in FDm’s own code. Links, file names and paths, network names, credentials and download contents stay private. Sentry receives your IP address with the connection. FDm asks Sentry to leave it out of the report.'
+          )}
         </p>
       </details>
     </section>
@@ -53,6 +60,7 @@ async function saveChoice(choice: boolean): Promise<void> {
 }
 
 export function PrivacyPage(): React.JSX.Element {
+  const t = useTranslation()
   const checked = useAppStore((s) => s.v1ErrorReporting === true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(false)
@@ -69,19 +77,22 @@ export function PrivacyPage(): React.JSX.Element {
   }
   return (
     <div className="grid gap-3">
-      <h2 className="font-semibold">Privacy</h2>
+      <h2 className="font-semibold">{t('Privacy')}</h2>
       <ReportingPreference
         checked={checked}
         disabled={saving}
         change={(choice) => void change(choice)}
       />
-      <p className="text-sm text-muted-foreground">Changes to reporting apply immediately.</p>
-      {error && <p role="alert">Couldn’t save this preference. Try again.</p>}
+      <p className="text-sm text-muted-foreground">
+        {t('Changes to reporting apply immediately.')}
+      </p>
+      {error && <p role="alert">{t('Couldn’t save this preference. Try again.')}</p>}
     </div>
   )
 }
 
 export function WelcomeDialog(): React.JSX.Element {
+  useAppLanguage()
   const availability = window.plexo.initialState.reportingAvailability
   const [choice, setChoice] = useState(availability !== 'do-not-track')
   const [saving, setSaving] = useState(false)
@@ -101,20 +112,23 @@ export function WelcomeDialog(): React.JSX.Element {
         showCloseButton={false}
         className="sm:max-w-md max-h-[calc(100%-2rem)] overflow-y-auto"
       >
-        <DialogTitle>Welcome to FDm 1.0</DialogTitle>
+        <DialogTitle>{tr('Welcome to FDm 1.0')}</DialogTitle>
         <DialogDescription>
-          Choose New download, paste a link and select the networks you want to use together.
+          {tr(
+            'Choose New download, paste a link and select the networks you want to use together.'
+          )}
         </DialogDescription>
         <ChromeSetup />
         <ReportingPreference checked={choice} disabled={saving} change={setChoice} />
         <p className="text-sm text-muted-foreground">
-          {availability === 'configured' && 'Reporting starts after you continue with it enabled. '}
-          You can change your preference anytime in Settings → Privacy.
+          {availability === 'configured' &&
+            tr('Reporting starts after you continue with it enabled. ')}
+          {tr('You can change your preference anytime in Settings → Privacy.')}
         </p>
-        {error && <p role="alert">Couldn’t save your choice. Try again.</p>}
+        {error && <p role="alert">{tr('Couldn’t save your choice. Try again.')}</p>}
         <DialogFooter>
           <Button disabled={saving} onClick={() => void finish()}>
-            Continue
+            {tr('Continue')}
           </Button>
         </DialogFooter>
       </DialogContent>

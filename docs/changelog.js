@@ -10,6 +10,26 @@
 
   root.PlexoChangelog = [
     {
+      version: 'v1.0.0-rc.24',
+      items: [
+        {
+          kind: 'new',
+          title: '56 desktop and extension languages',
+          text: 'Choose a display language in Settings. The desktop app includes localized dialogs, menus, errors, numbers, dates and calendars. Browser extension 1.1.8 provides the same 56 choices, browser-language detection, and translated popup, options, launch page, right-click menu and player buttons.'
+        },
+        {
+          kind: 'new',
+          title: 'Nepali Bikram Sambat calendar',
+          text: 'Nepali uses Bikram Sambat dates and Devanagari numerals while download schedules keep the same underlying date.'
+        },
+        {
+          kind: 'improved',
+          title: 'Layouts and saved language choices',
+          text: 'Arabic, Persian, Hebrew and Urdu use right-to-left layouts. Language choices persist between launches. Translation catalogs are AI-assisted and welcome native-speaker corrections.'
+        }
+      ]
+    },
+    {
       version: 'v1.0.0-rc.23',
       items: [
         {

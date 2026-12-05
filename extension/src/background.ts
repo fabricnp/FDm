@@ -12,6 +12,7 @@ import {
   type Reach
 } from './plexo'
 import { excluded, loadSettings } from './settings'
+import { setExtensionLanguage, t } from './i18n'
 
 const MENU_ID = 'download-with-plexo'
 // FDm can't tell the extension it has quit, so the toolbar icon checks on a timer.
@@ -20,14 +21,15 @@ const CHECK_ALARM = 'check-plexo'
 const openedAt = new Map<number, number>()
 
 async function showState(reached?: Reach): Promise<void> {
-  const { capture } = await loadSettings()
+  const { capture, language } = await loadSettings()
+  setExtensionLanguage(language)
   reached ??= await reach()
   const title = !capture
-    ? 'FDm: capture is off'
+    ? `FDm: ${t('Off')}`
     : reached === 'closed'
-      ? 'FDm will try to start when you download'
+      ? t('Open FDm, then return to your download.')
       : reached === 'update'
-        ? 'Update FDm to use this extension'
+        ? `${t('Update')} FDm`
         : 'FDm'
   // The manifest owns the toolbar icon. Chromium can fail to resolve a switched action icon
   // during an unpacked-extension reload, leaving a spurious error even when the file exists.
@@ -189,10 +191,12 @@ function setUp(): void {
 }
 
 function createMenu(): void {
-  void api.contextMenus.removeAll().then(() => {
+  void loadSettings().then(async ({ language }) => {
+    setExtensionLanguage(language)
+    await api.contextMenus.removeAll()
     api.contextMenus.create({
       id: MENU_ID,
-      title: 'Download with FDm',
+      title: t('Download with FDm'),
       contexts: ['link', 'video', 'audio']
     })
   })
@@ -226,7 +230,10 @@ api.contextMenus.onClicked.addListener((info, tab) => {
 api.tabs.onCreated.addListener((tab) => {
   if (tab.id !== undefined) openedAt.set(tab.id, Date.now())
 })
-api.storage.onChanged.addListener(() => void showState())
+api.storage.onChanged.addListener((changes) => {
+  void showState()
+  if (changes.language) createMenu()
+})
 
 api.runtime.onMessage.addListener((message, sender, respond) => {
   const tab = sender.tab
@@ -244,6 +251,7 @@ api.runtime.onMessage.addListener((message, sender, respond) => {
           .catch(() => false))
       return {
         enabled: settings.capture && !excluded(settings.sites, [tab.url, sender.url]),
+        language: settings.language,
         hidden
       }
     })().then(respond, () => respond({ enabled: false }))

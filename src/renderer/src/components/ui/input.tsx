@@ -5,6 +5,9 @@ import { cn } from 'cn'
 function Input({ className, type, ...props }: React.ComponentProps<'input'>): React.JSX.Element {
   return (
     <InputPrimitive
+      dir={
+        type === 'url' || type === 'email' || type === 'tel' || type === 'number' ? 'ltr' : 'auto'
+      }
       type={type}
       data-slot="input"
       className={cn(

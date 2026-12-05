@@ -1,9 +1,11 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import { Clock3 } from 'lucide-react'
 import { useDownloadSchedule } from '../hooks/useDownloadSchedule'
 import { Button } from './ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
 
 export function ScheduleIndicator({ onClick }: { onClick: () => void }): React.JSX.Element | null {
+  useAppLanguage()
   const { schedule, message } = useDownloadSchedule()
   if (!schedule?.enabled) return null
 
@@ -15,7 +17,7 @@ export function ScheduleIndicator({ onClick }: { onClick: () => void }): React.J
             type="button"
             variant="secondary"
             size="icon"
-            aria-label="Download schedule enabled"
+            aria-label={tr('Download schedule enabled')}
             className="text-primary"
             onClick={onClick}
           >
@@ -23,7 +25,7 @@ export function ScheduleIndicator({ onClick }: { onClick: () => void }): React.J
           </Button>
         }
       />
-      <TooltipContent>{message ?? 'Download schedule enabled'}</TooltipContent>
+      <TooltipContent>{tr(message ?? 'Download schedule enabled')}</TooltipContent>
     </Tooltip>
   )
 }

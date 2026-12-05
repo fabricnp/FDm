@@ -1,3 +1,5 @@
+import { getLanguage, translateText } from './i18n'
+
 const IPC_INVOKE_PREFIX = /^Error invoking remote method '[^']*':\s*/
 const NESTED_ERROR_PREFIX = /^Error:\s*/
 
@@ -130,4 +132,13 @@ export function describeError(error: unknown): string {
   }
 
   return stripped
+}
+
+/** Keep stored diagnostics intact; only their user-facing explanation uses the app language. */
+export function describeLocalizedError(error: unknown): string {
+  const message = describeError(error)
+  const translated = translateText(message)
+  return getLanguage() !== 'en' && translated === message
+    ? translateText('The operation failed. Try again.')
+    : translated
 }

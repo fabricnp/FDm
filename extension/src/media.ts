@@ -1,6 +1,7 @@
 import { api } from './api'
 import { webUrl, isManifest, type PlayerSource } from './mediaSource'
 import { youtubeVideoUrl } from '../../src/shared/youtube'
+import { extensionDirection, setExtensionLanguage, t } from './i18n'
 
 const frame = globalThis as typeof globalThis & { fabricMediaInstalled?: boolean }
 if (!frame.fabricMediaInstalled) {
@@ -49,13 +50,19 @@ function installPlayerButtons(): void {
     font-size: 18px;
   }
   button:hover { background: #2b4057; }
+  :host([dir="rtl"]) .dismiss { border-left: 0; border-right: 1px solid #667483; }
   button:focus-visible { outline: 2px solid white; outline-offset: -3px }
   button:disabled { cursor: wait }
 `
   const button = document.createElement('button')
   button.type = 'button'
   button.setAttribute('aria-live', 'polite')
-  const label = '↓ Download with FDm'
+  let label = '↓ ' + t('Download with FDm')
+  let buttonKey = 'Download with FDm'
+  function showButton(key: string): void {
+    buttonKey = key
+    button.textContent = key === 'Download with FDm' ? label : t(key)
+  }
   button.textContent = label
   const dismiss = document.createElement('button')
   dismiss.type = 'button'
@@ -215,7 +222,7 @@ function installPlayerButtons(): void {
     if (source?.url !== next?.url || source?.kind !== next?.kind || target !== anchor) {
       generation++
       clearTimeout(resetTimer)
-      button.textContent = label
+      showButton('Download with FDm')
       button.disabled = false
     }
     anchor = target
@@ -281,11 +288,11 @@ function installPlayerButtons(): void {
     }
     const current = generation
     button.disabled = true
-    button.textContent = 'Opening FDm…'
+    showButton('Opening FDm…')
     try {
       const shown = await downloadFrom(anchor, source)
       if (current === generation)
-        button.textContent =
+        showButton(
           shown === 'opened'
             ? 'Opened in FDm'
             : shown === 'unavailable'
@@ -295,12 +302,11 @@ function installPlayerButtons(): void {
                 : shown === 'unconfirmed'
                   ? 'Check the FDm window for your download'
                   : 'Couldn’t connect to FDm · try again'
+        )
     } catch {
       if (current === generation) {
         needsRefresh = !api.runtime?.id
-        button.textContent = needsRefresh
-          ? 'Refresh tab to reconnect'
-          : 'Connection interrupted · try again'
+        showButton(needsRefresh ? 'Refresh tab to reconnect' : 'Connection interrupted · try again')
       }
     } finally {
       if (needsRefresh) button.disabled = false
@@ -308,9 +314,9 @@ function installPlayerButtons(): void {
         resetTimer = window.setTimeout(
           () => {
             button.disabled = false
-            button.textContent = label
+            showButton('Download with FDm')
           },
-          button.textContent === 'Opened in FDm' ? 12_000 : 3_000
+          buttonKey === 'Opened in FDm' ? 12_000 : 3_000
         )
     }
   })
@@ -340,6 +346,13 @@ function installPlayerButtons(): void {
 
   async function applySettings(): Promise<void> {
     const settings = await api.runtime.sendMessage({ playerSettings: true }).catch(() => null)
+    const language = setExtensionLanguage(settings?.language)
+    holder.lang = language === 'zh' ? 'zh-CN' : language
+    holder.dir = extensionDirection()
+    label = '↓ ' + t('Download with FDm')
+    dismiss.title = t('Hide Download with FDm until refresh')
+    dismiss.setAttribute('aria-label', dismiss.title)
+    showButton(buttonKey)
     enabled = settings?.enabled === true
     if (settings?.hidden) hide()
     if (!dismissed) {

@@ -1,4 +1,5 @@
 import type { DownloadSchedule } from './types'
+import { formatAppDate, formatAppTime, translateText } from './i18n'
 
 export const DEFAULT_DOWNLOAD_SCHEDULE: DownloadSchedule = {
   enabled: false,
@@ -89,7 +90,7 @@ export function scheduleWindow(
 
 export function scheduleTime(minute: number): string {
   const date = new Date(2000, 0, 1, Math.floor(minute / 60), minute % 60)
-  return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  return formatAppTime(date, { hour: 'numeric', minute: '2-digit' })
 }
 
 export function scheduleMessage(
@@ -99,16 +100,20 @@ export function scheduleMessage(
   if (!schedule?.enabled) return null
   const window = scheduleWindow(schedule, now)
   if (window.allowed && window.endsAt) {
-    return `Downloads stop at ${new Date(window.endsAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
+    return translateText(
+      `Downloads stop at ${formatAppTime(new Date(window.endsAt), { hour: 'numeric', minute: '2-digit' })}`
+    )
   }
   if (window.nextStart) {
     const next = new Date(window.nextStart)
     const day =
       localDate(next) === localDate(new Date(now))
-        ? 'today'
-        : next.toLocaleDateString([], { weekday: 'short' })
-    const time = next.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-    return `Waiting until ${time} ${day}`
+        ? translateText('today')
+        : formatAppDate(next, { weekday: 'short' })
+    const time = formatAppTime(next, { hour: 'numeric', minute: '2-digit' })
+    return translateText(`Waiting until ${time} ${day}`)
   }
-  return window.expired ? 'Schedule ended · downloads waiting' : 'Schedule needs attention'
+  return translateText(
+    window.expired ? 'Schedule ended · downloads waiting' : 'Schedule needs attention'
+  )
 }

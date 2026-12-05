@@ -80,21 +80,28 @@
     </header>
 
     <div class="notice" id="access" hidden>
-      FDm needs access to websites to send your sign-in with each download.
-      <button type="button" class="primary" id="grant">Allow access</button>
+      <span data-i18n="Allow website access to send signed-in downloads."
+        >Allow website access to send signed-in downloads.</span
+      ><button type="button" class="primary" id="grant">
+        <span data-i18n="Allow access">Allow access</span>
+      </button>
     </div>
 
     <div id="closed" hidden>
-      <div class="title">FDm isn’t open</div>
-      <div class="muted">The extension will ask to open FDm when you send a download.</div>
+      <div class="title"><span data-i18n="Not connected">Not connected</span></div>
+      <div class="muted">
+        <span data-i18n="Open FDm, then return to your download."
+          >Open FDm, then return to your download.</span
+        >
+      </div>
       <div style="display: flex; align-items: center; gap: 12px">
-        <button type="button" id="open-plexo">Open FDm</button>
+        <button type="button" id="open-plexo"><span data-i18n="Open FDm">Open FDm</span></button>
       </div>
     </div>
 
     <label class="row" for="capture">
       <span class="grow">
-        <span class="title">Capture downloads</span>
+        <span class="title"><span data-i18n="Capture downloads">Capture downloads</span></span>
         <span class="muted" id="capture-hint"></span>
       </span>
       <input type="checkbox" role="switch" class="switch" id="capture" />
@@ -109,13 +116,17 @@
     </label>
 
     <div class="media-action" id="media-action" hidden>
-      <button type="button" class="primary" id="download-media">Download with FDm</button>
+      <button type="button" class="primary" id="download-media">
+        <span data-i18n="Download with FDm">Download with FDm</span>
+      </button>
       <span class="muted" id="media-result" role="status"></span>
     </div>
 
     <footer>
-      <span>Right-click any link › Download with FDm</span>
-      <button type="button" class="ghost" id="options">Options</button>
+      <span><span id="right-click-hint"></span></span>
+      <button type="button" class="ghost" id="options">
+        <span data-i18n="Settings">Settings</span>
+      </button>
     </footer>
     <script src="popup.js"></script>
   </body>

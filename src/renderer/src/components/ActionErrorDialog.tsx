@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,15 +19,16 @@ export function ActionErrorDialog({
   failure: { title: string; message: string } | null
   onClose: () => void
 }): React.JSX.Element {
+  useAppLanguage()
   return (
     <AlertDialog open={failure !== null} onOpenChange={(open) => !open && onClose()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{failure?.title}</AlertDialogTitle>
-          <AlertDialogDescription>{failure?.message}</AlertDialogDescription>
+          <AlertDialogTitle>{tr(failure?.title)}</AlertDialogTitle>
+          <AlertDialogDescription>{tr(failure?.message)}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogAction>OK</AlertDialogAction>
+          <AlertDialogAction>{tr('OK')}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

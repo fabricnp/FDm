@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import { SPEED_HISTORY_SECONDS, type DownloadState } from '@shared/types'
 import { AlertTriangle, Folder } from 'lucide-react'
 import { memo, useEffect, useState } from 'react'
@@ -50,7 +51,7 @@ function Dot(): React.JSX.Element {
 function InlineStat({ label, value }: { label: string; value: string }): React.JSX.Element {
   return (
     <span>
-      {label} <span className="font-semibold text-foreground">{value}</span>
+      {tr(label)} <span className="font-semibold text-foreground">{tr(value)}</span>
     </span>
   )
 }
@@ -73,10 +74,12 @@ function BigStat({
   /** After the value and its unit, e.g. how much a network that just joined added to it. */
   aside?: React.ReactNode
 }): React.JSX.Element {
+  useAppLanguage()
+  useAppLanguage()
   return (
     <>
       <div className="flex items-center gap-1.5 font-mono text-[10px] leading-none font-medium tracking-[0.2em] text-muted-foreground">
-        {label}
+        {tr(label)}
         {note}
       </div>
       <div className="flex items-baseline gap-[7px]">
@@ -87,7 +90,7 @@ function BigStat({
         </div>
         {unit && (
           <div className="font-mono text-[12px] leading-none font-medium text-muted-foreground">
-            {unit}
+            {tr(unit)}
           </div>
         )}
         {aside}
@@ -109,6 +112,7 @@ function SpeedChange({
   visual: NetworkVisual | undefined
   formatSpeed: (bytesPerSec: number) => string
 }): React.JSX.Element {
+  useAppLanguage()
   const joined = change?.change === 'joined'
   return (
     <span role="status" className="self-baseline">
@@ -122,7 +126,9 @@ function SpeedChange({
             animation: 'plexo-rise-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both'
           }}
         >
-          <span className="sr-only">{`${visual.name} ${joined ? 'joined' : 'dropped out'}: `}</span>
+          <span className="sr-only">
+            {joined ? tr(`${visual.name} joined: `) : tr(`${visual.name} dropped out: `)}
+          </span>
           {`${joined ? '+' : '−'}${formatSpeed(change.bytesPerSec)}`}
         </span>
       )}
@@ -277,13 +283,13 @@ export const DownloadingScreen = memo(function DownloadingScreen({
       <DetailHeader download={download} />
       {isQueued && !scheduleWindow.allowed && (
         <div className="border-b-[0.5px] border-border px-5 py-3 text-[12.5px] text-muted-foreground">
-          {scheduleMessage}
+          {tr(scheduleMessage)}
         </div>
       )}
       {/* Hero band — always visible under the header */}
       <HeroBand>
         {/* At their designed size: a wider window opens a gap between the speed and the chart
-            (ml-auto) rather than stretching the merge into rails or the chart into a ribbon. */}
+            (ms-auto) rather than stretching the merge into rails or the chart into a ribbon. */}
         <div className="flex items-center gap-[14px]">
           <CombineDiagram
             networks={groups.map((group, index) => {
@@ -306,7 +312,7 @@ export const DownloadingScreen = memo(function DownloadingScreen({
           <div className="flex min-w-[130px] shrink-0 flex-col gap-[7px]">
             <>
               <BigStat
-                label={`TOTAL SPEED${speedCap}`}
+                label={tr(`TOTAL SPEED${speedCap}`)}
                 value={isPaused ? '—' : speedValue}
                 unit={isPaused ? undefined : speedUnit}
                 valueClass={isPaused ? 'text-muted-foreground' : 'text-foreground'}
@@ -326,7 +332,7 @@ export const DownloadingScreen = memo(function DownloadingScreen({
                         render={
                           <span
                             role="img"
-                            aria-label="Slow drive"
+                            aria-label={tr('Slow drive')}
                             className="inline-flex text-[var(--swatch-amber)]"
                           >
                             <AlertTriangle aria-hidden className="size-3" />
@@ -334,18 +340,18 @@ export const DownloadingScreen = memo(function DownloadingScreen({
                         }
                       />
                       <TooltipContent>
-                        Your drive can’t save any faster, so this download is going slower.
+                        {tr('Your drive can’t save any faster, so this download is going slower.')}
                       </TooltipContent>
                     </Tooltip>
                   )
                 }
               />
               <div className="flex items-center gap-2 font-mono text-[10px] leading-none font-medium tabular-nums text-muted-foreground">
-                <InlineStat label="AVG" value={formatSpeed(avgSpeedBytesPerSec)} />
+                <InlineStat label={tr('AVG')} value={formatSpeed(avgSpeedBytesPerSec)} />
                 <Dot />
                 {/* A dash until a speed has been held long enough to call it the peak. */}
                 <InlineStat
-                  label="PEAK"
+                  label={tr('PEAK')}
                   value={
                     peakSpeedBytesPerSec === undefined ? '—' : formatSpeed(peakSpeedBytesPerSec)
                   }
@@ -357,12 +363,12 @@ export const DownloadingScreen = memo(function DownloadingScreen({
                       role="alert"
                       className="mt-0.5 font-sans text-[11px] leading-[1.2] font-medium text-destructive"
                     >
-                      {download.error ? describeError(download.error) : waiting}
+                      {tr(download.error ? describeError(download.error) : waiting)}
                     </div>
                   )
                 : activeChipOption && (
                     <CyclableChip
-                      label={activeChipOption.label}
+                      label={tr(activeChipOption.label)}
                       tooltip={`${activeChipOption.tooltip}${chipOptions.length > 1 ? ' (click to toggle)' : ''}`}
                       bg={activeChipOption.visual.bg}
                       border={activeChipOption.visual.border}
@@ -375,12 +381,13 @@ export const DownloadingScreen = memo(function DownloadingScreen({
           </div>
 
           <div
-            className={`ml-auto min-w-0 max-w-[640px] flex-1 transition-opacity duration-200 ${
+            className={`ms-auto min-w-0 max-w-[640px] flex-1 transition-opacity duration-200 ${
               isPaused ? 'opacity-45' : 'opacity-100'
             }`}
           >
             <div className="font-mono text-[9.5px] leading-none font-medium tracking-[0.12em] text-muted-foreground">
-              THROUGHPUT{throughputStatusLabel ? ` · ${throughputStatusLabel}` : ''}
+              {tr('THROUGHPUT')}
+              {tr(throughputStatusLabel ? ` · ${throughputStatusLabel}` : '')}
             </div>
             <ThroughputChart
               order={groups.map((g, i) => ({
@@ -400,7 +407,7 @@ export const DownloadingScreen = memo(function DownloadingScreen({
         <div className="flex items-center gap-[14px]">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-[10px] border-[0.5px] border-[var(--border-strong)] bg-card font-mono text-[10.5px] leading-none font-bold tracking-[0.04em] text-[var(--text-secondary)]">
             {isFolder(download) ? (
-              <Folder aria-label="Folder" className="size-[18px]" />
+              <Folder aria-label={tr('Folder')} className="size-[18px]" />
             ) : (
               fileExtensionBadge(download.fileName)
             )}
@@ -416,8 +423,8 @@ export const DownloadingScreen = memo(function DownloadingScreen({
             </div>
             <div className="flex min-w-0 items-center gap-[7px] font-mono text-[12.5px] leading-[1.2] tabular-nums text-[var(--text-secondary)]">
               <span>
-                {formatBytes(download.bytesDownloaded)}
-                {knownSize ? ` of ${formatBytes(wantedBytes(download))}` : ''}
+                {tr(formatBytes(download.bytesDownloaded))}
+                {tr(knownSize ? ` of ${formatBytes(wantedBytes(download))}` : '')}
               </span>
               {knownSize && (
                 <>
@@ -429,7 +436,7 @@ export const DownloadingScreen = memo(function DownloadingScreen({
                 <>
                   <Dot />
                   <span>
-                    {download.peers.length} {download.peers.length === 1 ? 'peer' : 'peers'}
+                    {download.peers.length} {tr(download.peers.length === 1 ? 'peer' : 'peers')}
                   </span>
                 </>
               )}
@@ -437,7 +444,7 @@ export const DownloadingScreen = memo(function DownloadingScreen({
                 <>
                   <Dot />
                   <span>
-                    {describeFileCount(download.nzbFiles.length, download.nzbFiles.length)}
+                    {tr(describeFileCount(download.nzbFiles.length, download.nzbFiles.length))}
                   </span>
                   <Dot />
                   <UsenetServerButton host={download.server} />
@@ -450,14 +457,17 @@ export const DownloadingScreen = memo(function DownloadingScreen({
                     <TooltipTrigger
                       render={
                         <span tabIndex={0} className="text-destructive outline-none">
-                          {missingArticles} missing
+                          {missingArticles}
+                          {tr(' missing')}
                         </span>
                       }
                     />
                     <TooltipContent>
-                      The news server doesn’t have{' '}
-                      {missingArticles === 1 ? 'this article' : 'these articles'}. Once the download
-                      is done, FDm repairs its files with their .par2 files, if par2 is installed.
+                      {tr('The news server doesn’t have')}{' '}
+                      {tr(missingArticles === 1 ? 'this article' : 'these articles')}
+                      {tr(
+                        '. Once the download is done, FDm repairs its files with their .par2 files, if par2 is installed.'
+                      )}
                     </TooltipContent>
                   </Tooltip>
                 </>
@@ -465,7 +475,10 @@ export const DownloadingScreen = memo(function DownloadingScreen({
               {download.kind === 'nzb' && !!download.fromBackup && (
                 <>
                   <Dot />
-                  <span>{download.fromBackup} from backup</span>
+                  <span>
+                    {download.fromBackup}
+                    {tr(' from backup')}
+                  </span>
                 </>
               )}
               {download.kind === 'nzb' && download.backupError && (
@@ -475,11 +488,11 @@ export const DownloadingScreen = memo(function DownloadingScreen({
                     <TooltipTrigger
                       render={
                         <span tabIndex={0} className="text-destructive outline-none">
-                          backup server error
+                          {tr('backup server error')}
                         </span>
                       }
                     />
-                    <TooltipContent>{download.backupError}</TooltipContent>
+                    <TooltipContent>{tr(download.backupError)}</TooltipContent>
                   </Tooltip>
                 </>
               )}
@@ -487,7 +500,7 @@ export const DownloadingScreen = memo(function DownloadingScreen({
                 <>
                   <Dot />
                   <span role="status" className="text-foreground">
-                    {STAGE_LABELS[download.postProcess.stage]}
+                    {tr(STAGE_LABELS[download.postProcess.stage])}
                     {download.postProcess.percent !== undefined &&
                       ` ${download.postProcess.percent}%`}
                   </span>
@@ -505,9 +518,9 @@ export const DownloadingScreen = memo(function DownloadingScreen({
                     aria-expanded={filesOpen}
                     className="h-auto cursor-default rounded-[4px] border-[0.5px] bg-card px-[7px] py-[3px] font-mono text-[10.5px] leading-none font-medium text-[var(--text-secondary)] aria-expanded:bg-secondary dark:bg-card"
                   >
-                    {describeFileCount(download.files.chosen, download.files.total)}{' '}
+                    {tr(describeFileCount(download.files.chosen, download.files.total))}{' '}
                     <span aria-hidden className="text-[7.5px] opacity-75">
-                      {filesOpen ? '▲' : '▼'}
+                      {tr(filesOpen ? '▲' : '▼')}
                     </span>
                   </Button>
                 </>
@@ -522,7 +535,7 @@ export const DownloadingScreen = memo(function DownloadingScreen({
                     onClick={() => void perform('trackers', [download])}
                     className="h-auto cursor-default rounded-[4px] border-[0.5px] bg-card px-[7px] py-[3px] font-mono text-[10.5px] leading-none font-medium text-[var(--text-secondary)] hover:bg-secondary dark:bg-card"
                   >
-                    Trackers
+                    {tr('Trackers')}
                   </Button>
                 </>
               )}
@@ -530,7 +543,8 @@ export const DownloadingScreen = memo(function DownloadingScreen({
                 <>
                   <Dot />
                   <span className="text-[var(--text-secondary)]">
-                    {formatEta(download.timeLeftSeconds)} left
+                    {tr(formatEta(download.timeLeftSeconds))}
+                    {tr(' left')}
                   </span>
                 </>
               )}
@@ -545,14 +559,14 @@ export const DownloadingScreen = memo(function DownloadingScreen({
                   // height is the icon's either way.
                   className="h-4 rounded-[3.5px] px-[7px] py-0.5 text-[9.5px] font-semibold tracking-[0.08em]"
                 >
-                  {statusBadge.label}
+                  {tr(statusBadge.label)}
                 </ColorBadge>
               )}
               {totalRetries > 0 && (
                 <>
                   <Dot />
                   <span className="text-[var(--color-usb)]">
-                    {totalRetries} {totalRetries === 1 ? 'retry' : 'retries'}
+                    {totalRetries} {tr(totalRetries === 1 ? 'retry' : 'retries')}
                   </span>
                 </>
               )}
@@ -560,16 +574,19 @@ export const DownloadingScreen = memo(function DownloadingScreen({
               <Tooltip>
                 <TooltipTrigger
                   render={
-                    <span className="ml-auto flex min-w-0 items-center gap-1.5 pl-3 text-[11px] text-muted-foreground">
+                    <span className="ms-auto flex min-w-0 items-center gap-1.5 ps-3 text-[11px] text-muted-foreground">
                       <Folder aria-hidden className="size-3 shrink-0" />
-                      <span className="sr-only">Saving to</span>
+                      <span className="sr-only">{tr('Saving to')}</span>
                       <span className="truncate">
                         {toDisplayPath(dirnameOf(download.destinationPath), homeDir)}
                       </span>
                     </span>
                   }
                 />
-                <TooltipContent>Saving to: {download.destinationPath}</TooltipContent>
+                <TooltipContent>
+                  {tr('Saving to: ')}
+                  {download.destinationPath}
+                </TooltipContent>
               </Tooltip>
             </div>
           </div>
@@ -603,7 +620,7 @@ export const DownloadingScreen = memo(function DownloadingScreen({
         <div className="mt-3">
           <div
             role="table"
-            aria-label="Networks"
+            aria-label={tr('Networks')}
             className="grid gap-x-3"
             style={{ gridTemplateColumns: NETWORK_ROW_GRID_COLUMNS }}
           >
@@ -611,8 +628,8 @@ export const DownloadingScreen = memo(function DownloadingScreen({
               role="row"
               className="sticky top-0 z-10 col-span-full grid grid-cols-subgrid gap-x-3 border-b border-border bg-background pt-2.5 pb-[7px] font-mono text-[9.5px] leading-none tracking-[0.12em] text-muted-foreground uppercase"
             >
-              <div role="columnheader" aria-label="Status" />
-              <div role="columnheader">Network</div>
+              <div role="columnheader" aria-label={tr('Status')} />
+              <div role="columnheader">{tr('Network')}</div>
               <div role="columnheader">
                 {isTorrent ? (
                   <Tooltip>
@@ -622,26 +639,28 @@ export const DownloadingScreen = memo(function DownloadingScreen({
                           type="button"
                           className="rounded-sm text-inherit uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         >
-                          Progress
+                          {tr('Progress')}
                         </button>
                       }
                     />
                     <TooltipContent>
-                      Percentage of the download completed with verified data from this network.
+                      {tr(
+                        'Percentage of the download completed with verified data from this network.'
+                      )}
                     </TooltipContent>
                   </Tooltip>
                 ) : (
-                  'Progress'
+                  tr('Progress')
                 )}
               </div>
-              <div role="columnheader" className="text-right">
-                Share
+              <div role="columnheader" className="text-end">
+                {tr('Share')}
               </div>
-              <div role="columnheader" className="text-right">
-                Speed
+              <div role="columnheader" className="text-end">
+                {tr('Speed')}
               </div>
-              <div role="columnheader" className="pr-5 text-right">
-                {isTorrent ? 'Transferred' : 'Downloaded'}
+              <div role="columnheader" className="pe-5 text-end">
+                {tr(isTorrent ? 'Transferred' : 'Downloaded')}
               </div>
             </div>
             {rows.map((row, index) => (

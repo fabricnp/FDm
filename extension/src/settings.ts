@@ -1,20 +1,29 @@
 import { api } from './api'
+import { LANGUAGE_OPTIONS, type ExtensionLanguage } from './i18n'
 export interface Settings {
   capture: boolean
   sites: string[]
   skipSmall: boolean
   minMegabytes: number
+  language: ExtensionLanguage
 }
 
 const DEFAULTS: Settings = {
   capture: true,
   sites: [],
   skipSmall: false,
-  minMegabytes: 1
+  minMegabytes: 1,
+  language: 'auto'
 }
 
 export async function loadSettings(): Promise<Settings> {
-  return { ...DEFAULTS, ...(await api.storage.local.get(DEFAULTS)) } as Settings
+  const settings = { ...DEFAULTS, ...(await api.storage.local.get(DEFAULTS)) } as Settings
+  if (
+    settings.language !== 'auto' &&
+    !LANGUAGE_OPTIONS.some(({ value }) => value === settings.language)
+  )
+    settings.language = 'auto'
+  return settings
 }
 
 export function saveSettings(patch: Partial<Settings>): Promise<void> {

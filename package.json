@@ -1,7 +1,7 @@
 {
   "name": "fdm",
   "productName": "FDm",
-  "version": "1.0.0-rc.23",
+  "version": "1.0.0-rc.24",
   "description": "Fabric Download Manager",
   "main": "./out/main/index.js",
   "author": "FDm contributors",
@@ -39,6 +39,7 @@
     "@base-ui/react": "^1.8.0",
     "@electron-toolkit/preload": "^3.0.2",
     "@electron-toolkit/utils": "^4.0.0",
+    "@remotemerge/nepali-date-converter": "1.2.7",
     "@sentry/electron": "8.4.0",
     "big-integer": "1.6.52",
     "bittorrent-peerid": "2.0.2",

@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import type { DownloadState } from '@shared/types'
 import { Folder } from 'lucide-react'
 import { useState } from 'react'
@@ -14,6 +15,7 @@ import {
 } from '../utils/format'
 
 export function ErrorScreen({ download }: { download: DownloadState }): React.JSX.Element {
+  useAppLanguage()
   const [copied, setCopied] = useState(false)
   const cancelled = download.status === 'cancelled'
   const knownSize = download.totalBytes > 0
@@ -95,26 +97,26 @@ export function ErrorScreen({ download }: { download: DownloadState }): React.JS
           {/* Heading */}
           <div role="alert" className="flex flex-col gap-[5px]">
             <div className="font-sans text-[17px] leading-[1.2] font-bold text-foreground">
-              {heading}
+              {tr(heading)}
             </div>
             <div className="font-sans text-[12px] leading-[1.4] text-[var(--text-secondary)]">
-              {description}
+              {tr(description)}
             </div>
           </div>
 
           {/* What an NZB download most often fails on is the server's settings: they open here. */}
           {download.kind === 'nzb' && !cancelled && (
             <div className="flex items-center gap-2 font-sans text-[12px] text-[var(--text-secondary)]">
-              Usenet server
+              {tr('Usenet server')}
               <UsenetServerButton host={download.server} />
             </div>
           )}
 
           {/* File capsule */}
-          <div className="flex w-full items-center gap-[11px] rounded-[9px] border-[0.5px] border-border bg-background p-[10px_12px] text-left">
+          <div className="flex w-full items-center gap-[11px] rounded-[9px] border-[0.5px] border-border bg-background p-[10px_12px] text-start">
             <div className="flex size-[34px] shrink-0 items-center justify-center rounded-[7px] border-[0.5px] border-[var(--border-strong)] bg-card font-mono text-[8.5px] leading-none font-semibold text-[var(--text-secondary)]">
               {isFolder(download) ? (
-                <Folder aria-label="Folder" className="size-[15px]" />
+                <Folder aria-label={tr('Folder')} className="size-[15px]" />
               ) : (
                 fileExtensionBadge(download.fileName)
               )}
@@ -127,20 +129,22 @@ export function ErrorScreen({ download }: { download: DownloadState }): React.JS
               <div className="mt-0.5 font-mono text-[11px] leading-none tabular-nums text-muted-foreground">
                 {download.bytesDownloaded > 0 ? (
                   <>
-                    {formatBytes(download.bytesDownloaded)}
-                    {knownSize
-                      ? ` of ${formatBytes(wantedBytes(download))} (${percent}%)`
-                      : ' downloaded'}
+                    {tr(formatBytes(download.bytesDownloaded))}
+                    {tr(
+                      knownSize
+                        ? ` of ${formatBytes(wantedBytes(download))} (${percent}%)`
+                        : ' downloaded'
+                    )}
                   </>
                 ) : (
-                  'No data downloaded'
+                  tr('No data downloaded')
                 )}
               </div>
             </div>
           </div>
 
           <div className="flex w-full min-w-0 items-center gap-2 border-t-[0.5px] border-border pt-3">
-            <div className="min-w-0 flex-1 text-left font-mono text-[11px] leading-none text-muted-foreground">
+            <div className="min-w-0 flex-1 text-start font-mono text-[11px] leading-none text-muted-foreground">
               <TruncatedText text={download.url} />
             </div>
             <button
@@ -150,7 +154,7 @@ export function ErrorScreen({ download }: { download: DownloadState }): React.JS
                 copied ? 'text-[var(--color-success)]' : 'text-primary'
               }`}
             >
-              {copied ? 'Copied' : 'Copy link'}
+              {tr(copied ? 'Copied' : 'Copy link')}
             </button>
           </div>
         </div>

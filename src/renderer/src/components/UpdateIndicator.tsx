@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import type { UpdateState } from '@shared/types'
 import { cn } from 'cn'
 import { CircleAlert, CircleArrowUp, LoaderCircle } from 'lucide-react'
@@ -24,6 +25,7 @@ function describe({ status, version, percent, autoUpdate }: UpdateState): string
 /** Where the app's own update is, at a glance. Clicking opens the update menu (see
  * main/updater.ts) — natively, so it's the same menu as the macOS app menu's. */
 export function UpdateIndicator(): React.JSX.Element | null {
+  useAppLanguage()
   const [update, setUpdate] = useState<UpdateState>({ status: 'idle', autoUpdate: true })
 
   useEffect(() => {
@@ -52,7 +54,7 @@ export function UpdateIndicator(): React.JSX.Element | null {
         render={
           <button
             type="button"
-            aria-label={label}
+            aria-label={tr(label)}
             onClick={() => void window.plexo.showUpdateMenu()}
             className={cn(
               'flex h-[26px] min-w-[26px] shrink-0 cursor-default items-center justify-center gap-1.5 rounded-[6px] border-[0.5px] border-border bg-secondary px-[5px] [-webkit-app-region:no-drag]',
@@ -62,11 +64,11 @@ export function UpdateIndicator(): React.JSX.Element | null {
             )}
           >
             <Icon size={15} strokeWidth={1.3} className={busy ? 'animate-spin' : undefined} />
-            {text && <span className="tabular-nums">{text}</span>}
+            {text && <span className="tabular-nums">{tr(text)}</span>}
           </button>
         }
       />
-      <TooltipContent>{label}</TooltipContent>
+      <TooltipContent>{tr(label)}</TooltipContent>
     </Tooltip>
   )
 }

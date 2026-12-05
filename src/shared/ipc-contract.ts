@@ -24,7 +24,8 @@ import type {
 export interface IpcContract {
   listInterfaces: { args: []; result: NetworkInterfaceInfo[] }
   deviceBindingSupported: { args: []; result: boolean }
-  openChromeExtensionFolder: { args: []; result: string }
+  /** Opens the bundled Chrome folder, or the release ZIP in the browser and returns null. */
+  openChromeExtensionFolder: { args: []; result: string | null }
   openNetworkSettings: { args: []; result: void }
   updateSettings: { args: [patch: AppSettings]; result: void }
   probeUrl: { args: [url: string]; result: ProbeResult }
