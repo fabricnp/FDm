@@ -16,7 +16,16 @@ $repoRoot = Split-Path $PSScriptRoot -Parent
 $languageSource = [IO.File]::ReadAllText((Join-Path $repoRoot 'src\shared\languages.ts'))
 $languages = [regex]::Matches($languageSource, "locale: '([^']+)'") | ForEach-Object { $_.Groups[1].Value }
 if ($languages.Count -ne 56) { throw 'Review the Store language inventory before packaging.' }
-$resources = ($languages | ForEach-Object { '<Resource Language="{0}" />' -f $_ }) -join ''
+# Windows requires Serbian resource languages to declare a script subtag. Keep the app's
+# general locale as sr-RS, and use its Cyrillic Windows resource tag in the package manifest.
+$resourceLanguageOverrides = @{ 'sr-RS' = 'sr-Cyrl-RS' }
+$resourceLanguages = $languages | ForEach-Object {
+    if ($resourceLanguageOverrides.ContainsKey($_)) { $resourceLanguageOverrides[$_] } else { $_ }
+}
+if (($resourceLanguages | Sort-Object -Unique).Count -ne $resourceLanguages.Count) {
+    throw 'The Windows Store resource language list contains duplicates.'
+}
+$resources = ($resourceLanguages | ForEach-Object { '<Resource Language="{0}" />' -f $_ }) -join ''
 Add-Type -AssemblyName System.Drawing
 foreach ($architecture in 'x64', 'arm64') {
     $folder = if ($architecture -eq 'x64') { 'win-unpacked' } else { 'win-arm64-unpacked' }
