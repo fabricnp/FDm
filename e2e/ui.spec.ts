@@ -145,6 +145,9 @@ test.describe('a torrent through the UI', () => {
       const options = { folder: 'Show', pieceLength: 64 * 1024, uploadLimit: 100 * 1024 }
       await swarm.seed(files, options)
       const torrentPath = await torrentFileOnDisk(await swarm.seed(files, options))
+      // A rate cap alone still lets a fast runner finish a file before Pause. Hold piece
+      // delivery until the selection assertions finish, while allowing peers to connect.
+      swarm.limitUpload(0)
       // Main is sent indexes in the torrent's own order, which needn't be the order seeded.
       const probe = await plexo.api.probeUrl(torrentPath)
       if (probe.kind !== 'torrent') throw new Error('Expected torrent metadata')
@@ -218,6 +221,7 @@ test.describe('a torrent through the UI', () => {
       await expect(runningBox(/^c\.bin/)).not.toBeChecked()
       await expect.poll(selected).toEqual(indexesOf('readme.txt'))
 
+      swarm.limitUpload(100 * 1024)
       await page.getByRole('button', { name: 'Resume', exact: true }).click()
       const done = await plexo.waitForTorrentStatus('completed', 60_000)
       expect(done.files).toEqual({ chosen: 1, total: 4, selected: indexesOf('readme.txt') })

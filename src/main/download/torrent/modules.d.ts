@@ -100,6 +100,8 @@ declare module 'webtorrent' {
       onSeed: (torrent: Torrent) => void
     ): Torrent
     address(): { address: string; family: string; port: number }
+    /** Upload bytes per second; zero holds delivery, -1 disables throttling. */
+    throttleUpload(rate: number): void | false
     destroy(callback?: (error?: Error) => void): void
     /** Private: its listening server, where peers dial in. */
     _connPool: { tcpServer: import('node:net').Server } | null
