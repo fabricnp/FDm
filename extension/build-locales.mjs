@@ -107,7 +107,7 @@ export async function writeBrowserLocales(directory, browser) {
     )
   )
   for (const { value } of LANGUAGE_OPTIONS) {
-    if (browser === 'chrome' && !chrome.has(value)) continue
+    if (browser !== 'firefox' && !chrome.has(value)) continue
     const tag = { zh: 'zh_CN', 'zh-TW': 'zh_TW', pt: 'pt_PT', 'pt-BR': 'pt_BR' }[value] ?? value
     const folder = join(directory, '_locales', tag)
     await mkdir(folder, { recursive: true })

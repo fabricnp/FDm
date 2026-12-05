@@ -56,6 +56,11 @@ const manifests = {
   }
 }
 
+// Edge Add-ons rejects Chrome's unpacked-extension identity key. Keep it only in
+// the Chrome build, where the desktop installer relies on that stable identity.
+manifests.edge = { ...manifests.chrome }
+delete manifests.edge.key
+
 for (const [browser, manifest] of Object.entries(manifests)) {
   const dir = join(out, browser)
   await mkdir(dir, { recursive: true })
