@@ -22,7 +22,7 @@ FDm builds on **Plexo**, created by **Anmol Kapil** and the Plexo contributors. 
 
 On Windows 10 22H2 or Windows 11, [get FDm from the Microsoft Store](https://apps.microsoft.com/detail/9PHPDDFP5Z8H). For standalone installers and builds for other systems, download the FDm ZIP from [GitHub releases](https://github.com/fabricnp/FDm/releases). Choose `-windows.zip` for Windows, `-macos-arm64.zip` or `-macos-x64.zip` for Mac, or the Linux ZIP for your processor and package type. Extract everything. Inside you’ll find the desktop installer or Linux package, a `chrome-extension` folder and a short `INSTALL.txt`. If no release has been published yet, you can run FDm from source.
 
-[Installation and browser setup](docs/INSTALL.md) · [Run from source](CONTRIBUTING.md#get-a-development-copy-running)
+[Official website](https://fabricplay.me/fdm) · [Installation and browser setup](docs/INSTALL.md) · [Run from source](CONTRIBUTING.md#get-a-development-copy-running)
 
 ## Try a first media download
 
@@ -47,7 +47,7 @@ For a second connection that stays idle, start with the [network troubleshooting
 
 ## Privacy and support
 
-The extension talks to FDm on your computer. Downloads that need a browser session can include cookies for the file’s site. The desktop app has a separate error-reporting choice under **Settings → Privacy**. [Extension privacy](docs/extension/privacy/index.html) · [Desktop reporting and local data](docs/INSTALL.md#privacy-and-local-data)
+The extension talks to FDm on your computer. Downloads that need a browser session can include cookies for the file’s site. The desktop app has a separate error-reporting choice under **Settings → Privacy**. [Privacy](https://fabricplay.me/fdm/privacy/) · [Extension privacy](https://fabricplay.me/fdm/extension/privacy/) · [Terms](https://fabricplay.me/fdm/terms/) · [Desktop reporting and local data](docs/INSTALL.md#privacy-and-local-data)
 
 For a bug, include your FDm version, operating system and a public example if you have one. Keep account links and cookies private. [Issue tracker](https://github.com/fabricnp/FDm/issues) · [Report a security issue](SECURITY.md) · [Contributor guide](CONTRIBUTING.md)
 

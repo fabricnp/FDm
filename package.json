@@ -8,7 +8,7 @@
   "contributors": [
     "Anmol Kapil (original Plexo author)"
   ],
-  "homepage": "https://github.com/fabricnp/FDm",
+  "homepage": "https://fabricplay.me/fdm",
   "scripts": {
     "format": "prettier --write .",
     "format:check": "prettier --check .",
