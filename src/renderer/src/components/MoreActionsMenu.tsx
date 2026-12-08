@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import { Ellipsis } from 'lucide-react'
 import { Fragment } from 'react'
 import type { AvailableAction } from '../utils/downloadActions'
@@ -23,6 +24,7 @@ export function MoreActionsMenu({
   groups: AvailableAction[][]
   disabled?: boolean
 }): React.JSX.Element | null {
+  useAppLanguage()
   const { perform } = useDownloadActions()
   if (groups.length === 0) return null
   return (
@@ -36,7 +38,7 @@ export function MoreActionsMenu({
                   type="button"
                   size="icon-sm"
                   variant="secondary"
-                  aria-label="More actions"
+                  aria-label={tr('More actions')}
                   disabled={disabled}
                 >
                   <Ellipsis />
@@ -45,7 +47,7 @@ export function MoreActionsMenu({
             />
           }
         />
-        <TooltipContent>More actions</TooltipContent>
+        <TooltipContent>{tr('More actions')}</TooltipContent>
       </Tooltip>
       <DropdownMenuContent align="end" className="min-w-52">
         {groups.map((group, index) => (
@@ -60,7 +62,7 @@ export function MoreActionsMenu({
                   onClick={() => void perform(id, targets)}
                 >
                   <meta.icon aria-hidden />
-                  {menuLabel(id, targets)}
+                  {tr(menuLabel(id, targets))}
                 </DropdownMenuItem>
               )
             })}

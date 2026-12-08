@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import { useFormatSpeed } from '../hooks/useFormatSpeed'
 import { FLOW_STEPS } from '../utils/combineFlow'
 
@@ -74,6 +75,7 @@ export function CombineDiagram({
   /** Draws the joining network's path in, and pulses the combine node, once per change. */
   change?: CombineDiagramChange | null
 }): React.JSX.Element {
+  useAppLanguage()
   const formatSpeed = useFormatSpeed()
   const height = Math.max(78, networks.length * ROW_HEIGHT + 10)
   const midY = height / 2
@@ -231,7 +233,7 @@ export function CombineDiagram({
                 fill={hasSpeed ? network.solid : 'var(--text-tertiary)'}
                 className="font-mono text-[11px] font-semibold tabular-nums"
               >
-                {speedText}
+                {tr(speedText)}
               </text>
             )}
           </g>
@@ -245,7 +247,7 @@ export function CombineDiagram({
           fill="var(--text-tertiary)"
           className="font-mono text-[8.5px] tracking-[0.12em] font-medium"
         >
-          COMBINED
+          {tr('COMBINED')}
         </text>
       )}
     </svg>

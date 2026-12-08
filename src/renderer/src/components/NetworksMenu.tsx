@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import { ChevronDown, ChevronRight, CircleOff } from 'lucide-react'
 import { useState } from 'react'
 import { useNetworkUsage } from '../hooks/useNetworks'
@@ -19,6 +20,7 @@ export function NetworksMenu({
   /** Opens Speed & data limits on that network's page, or General for null. */
   onOpenLimits: (page: string | null) => void
 }): React.JSX.Element {
+  useAppLanguage()
   const formatSpeed = useFormatSpeed()
   const formatSpeedLimit = useFormatSpeedLimit()
   const interfaces = useAppStore((store) => store.interfaces)
@@ -40,7 +42,7 @@ export function NetworksMenu({
   const networkLabel =
     interfaces.length === 0
       ? 'No network'
-      : `${interfaces.length} ${interfaces.length === 1 ? 'network' : 'networks'}`
+      : `${interfaces.length} ${tr(interfaces.length === 1 ? 'network' : 'networks')}`
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -49,7 +51,7 @@ export function NetworksMenu({
           <Button
             type="button"
             variant="secondary"
-            aria-label={networkLabel}
+            aria-label={tr(networkLabel)}
             className="gap-1.5 px-2 text-[13px] md:gap-2.5 md:px-3"
           />
         }
@@ -68,13 +70,13 @@ export function NetworksMenu({
           </span>
         )}
         {interfaces.length === 0 ? (
-          <span className="hidden text-[var(--color-danger)] md:inline">No network</span>
+          <span className="hidden text-[var(--color-danger)] md:inline">{tr('No network')}</span>
         ) : (
           <>
-            <span className="hidden md:inline">{networkLabel}</span>
+            <span className="hidden md:inline">{tr(networkLabel)}</span>
             {total > 0 && (
               <span className="hidden font-mono text-[11.5px] text-muted-foreground md:inline">
-                {formatSpeed(total)}
+                {tr(formatSpeed(total))}
               </span>
             )}
           </>
@@ -83,7 +85,7 @@ export function NetworksMenu({
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[340px] gap-0 p-0">
         <div className="border-b-[0.5px] border-border px-4 py-3 text-[14px] font-semibold">
-          Networks
+          {tr('Networks')}
         </div>
         {interfaces.map((iface) => {
           const visual = networkVisual(iface.id, iface.kind, iface.displayName)
@@ -120,7 +122,7 @@ export function NetworksMenu({
               </div>
               {/* What it's doing: a used-up network is paused, which says why it carries nothing. */}
               <div
-                className="text-right font-mono text-[12px] font-medium whitespace-nowrap text-muted-foreground"
+                className="text-end font-mono text-[12px] font-medium whitespace-nowrap text-muted-foreground"
                 style={
                   reached
                     ? { color: 'var(--color-danger)' }
@@ -129,23 +131,26 @@ export function NetworksMenu({
                       : undefined
                 }
               >
-                {reached ? 'Paused' : speed > 0 ? formatSpeed(speed) : 'Idle'}
+                {tr(reached ? 'Paused' : speed > 0 ? formatSpeed(speed) : 'Idle')}
               </div>
               <button
                 type="button"
-                aria-label={`${visual.name} limits`}
+                aria-label={tr(`${visual.name} limits`)}
                 className="text-muted-foreground outline-none group-hover:text-foreground after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
                 onClick={() => {
                   setOpen(false)
                   onOpenLimits(iface.id)
                 }}
               >
-                <ChevronRight className="size-4" />
+                <ChevronRight className="size-4 rtl:rotate-180" />
               </button>
               {/* A line per limit set on it, as short as it can be said; none, and the row is one
                   line. "Limit", not "Max": a max reads as what the network can do. */}
               {speedLimit !== undefined && (
-                <div className={lineClass}>Limit {formatSpeedLimit(speedLimit)}</div>
+                <div className={lineClass}>
+                  {tr('Limit ')}
+                  {tr(formatSpeedLimit(speedLimit))}
+                </div>
               )}
               {/* The figure, then a bar for how much is left at a glance. The period and when it
                   resets are a click away, in the limits the row opens. */}
@@ -154,7 +159,7 @@ export function NetworksMenu({
                   className="col-span-2 col-start-2 flex items-center gap-3 font-mono text-[11px] text-muted-foreground"
                   style={reached ? { color: 'var(--color-danger)' } : undefined}
                 >
-                  <span className="shrink-0">{formatDataUsage(used, dataLimit)}</span>
+                  <span className="shrink-0">{tr(formatDataUsage(used, dataLimit))}</span>
                   <span className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-foreground/10">
                     <span
                       className="block h-full rounded-full"
@@ -177,7 +182,7 @@ export function NetworksMenu({
             onOpenLimits(null)
           }}
         >
-          Speed &amp; data limits
+          {tr('Speed & data limits')}
         </button>
       </PopoverContent>
     </Popover>

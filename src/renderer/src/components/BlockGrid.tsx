@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import type { DownloadUnitState } from '@shared/types'
 import { cn } from 'cn'
 import { ArrowDown, ArrowUp } from 'lucide-react'
@@ -173,6 +174,7 @@ export function BlockGrid({
   pieces = false,
   articles = false
 }: BlockGridProps): React.JSX.Element {
+  useAppLanguage()
   const unit = pieces ? 'Piece' : articles ? 'Article' : 'Chunk'
   const [gridWidth, setGridWidth] = useState(0)
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
@@ -279,11 +281,13 @@ export function BlockGrid({
               : '—')
       const provisional =
         hoveredCell.provisionalBytes > 0
-          ? ` · ${formatBytes(hoveredCell.provisionalBytes)} received, awaiting verification`
+          ? tr(` · ${formatBytes(hoveredCell.provisionalBytes)} received, awaiting verification`)
           : ''
-      readout = `${unit} #${hoveredCell.chunkNumber} · ${formatBytes(hoveredCell.bytesDownloaded)} verified${provisional} / ${formatBytes(hoveredCell.totalBytes)} · ${where}`
+      readout = tr(
+        `${tr(unit)} #${hoveredCell.chunkNumber} · ${formatBytes(hoveredCell.bytesDownloaded)} verified${provisional} / ${formatBytes(hoveredCell.totalBytes)} · ${tr(where)}`
+      )
     } else {
-      readout = `${blocks.length} ${unit.toLowerCase()}s · ${articles ? 'about ' : ''}${formatBytes(chunkBytes)} each`
+      readout = `${blocks.length} ${tr(`${unit.toLowerCase()}s`)} · ${tr(`${articles ? 'about ' : ''}${formatBytes(chunkBytes)} each`)}`
     }
 
     return (
@@ -305,8 +309,8 @@ export function BlockGrid({
             )
           })}
           {cells.length > 0 && chunkBytes > 0 && (
-            <div className="ml-auto font-mono text-[10px] leading-none font-medium tabular-nums text-muted-foreground">
-              {readout}
+            <div className="ms-auto font-mono text-[10px] leading-none font-medium tabular-nums text-muted-foreground">
+              {tr(readout)}
             </div>
           )}
         </div>
@@ -319,7 +323,7 @@ export function BlockGrid({
                   <button
                     type="button"
                     onClick={goToActive}
-                    aria-label={`Show the ${unit.toLowerCase()}s in progress`}
+                    aria-label={tr(`Show the ${unit.toLowerCase()}s in progress`)}
                     className={cn(
                       'absolute right-4 z-10 flex size-6 cursor-default items-center justify-center rounded-full border-[0.5px] border-[var(--border-strong)] bg-card text-[var(--text-secondary)] shadow-[0_2px_8px_rgba(0,0,0,0.18)] hover:text-foreground dark:shadow-[0_2px_8px_rgba(0,0,0,0.55)] focus-visible:outline-2 focus-visible:outline-ring',
                       nearestActive < firstInView ? '-top-1' : '-bottom-1'
@@ -333,7 +337,7 @@ export function BlockGrid({
                   </button>
                 }
               />
-              <TooltipContent>{`Show the ${unit.toLowerCase()}s in progress`}</TooltipContent>
+              <TooltipContent>{tr(`Show the ${unit.toLowerCase()}s in progress`)}</TooltipContent>
             </Tooltip>
           )}
           <div
@@ -354,6 +358,7 @@ export function BlockGrid({
           >
             <div
               ref={measureGrid}
+              dir="ltr"
               style={{
                 display: 'grid',
                 gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,

@@ -1,7 +1,8 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import type { TorrentFileEntry, TorrentInfo, TorrentPieceState } from '@shared/types'
 import { Folder, FolderOpen } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { describeError, formatBytes, formatPercent } from '../utils/format'
+import { describeError, describeChosenFileCount, formatBytes, formatPercent } from '../utils/format'
 import {
   applyChoice,
   buildTree,
@@ -84,12 +85,12 @@ export function TorrentFileList({
   return (
     <div
       role="group"
-      aria-label="Files"
+      aria-label={tr('Files')}
       className="max-h-44 overflow-y-auto rounded-[9px] border border-border px-2 py-1.5"
     >
       <div className="mb-1 flex items-center gap-2 px-1">
         <span className="min-w-0 flex-1 truncate font-mono text-[10.5px] text-muted-foreground">
-          {chosenCount} of {files.length} {files.length === 1 ? 'file' : 'files'} chosen
+          {describeChosenFileCount(chosenCount, files.length)}
         </span>
         <button
           type="button"
@@ -97,7 +98,7 @@ export function TorrentFileList({
           disabled={chosenCount === files.length}
           className={toolbarButton}
         >
-          All
+          {tr('All')}
         </button>
         <button
           type="button"
@@ -105,7 +106,7 @@ export function TorrentFileList({
           disabled={!noneAvailable}
           className={toolbarButton}
         >
-          None
+          {tr('None')}
         </button>
       </div>
       {rows.map((node) =>
@@ -156,6 +157,7 @@ function FolderRow({
   onToggle: () => void
   onChoose: (checked: boolean) => void
 }): React.JSX.Element {
+  useAppLanguage()
   // The name ticks the folder's box, as a file's name ticks its own: the box and the name are a
   // label, and the folder icon beside them, outside it, opens and shuts the folder. The icon sits
   // above the box's wider click area, which would otherwise reach over its right edge. The row is
@@ -163,12 +165,12 @@ function FolderRow({
   return (
     <div
       className="isolate flex items-center gap-1.5 py-0.5"
-      style={{ paddingLeft: indent(node.depth) }}
+      style={{ paddingInlineStart: indent(node.depth) }}
     >
       <button
         type="button"
         onClick={onToggle}
-        aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${node.name}`}
+        aria-label={collapsed ? tr(`Expand ${node.name}`) : tr(`Collapse ${node.name}`)}
         aria-expanded={!collapsed}
         className="relative z-10 flex size-4 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-secondary hover:text-foreground"
       >
@@ -185,7 +187,7 @@ function FolderRow({
           disabled={disabled}
           onCheckedChange={(checked) => onChoose(Boolean(checked))}
         />
-        <span className="min-w-0 flex-1 truncate font-mono text-[11.5px] font-medium">
+        <span dir="auto" className="min-w-0 flex-1 truncate font-mono text-[11.5px] font-medium">
           {node.name}
         </span>
       </label>
@@ -206,21 +208,27 @@ function FileRow({
   done: number | undefined
   onChoose: (checked: boolean) => void
 }): React.JSX.Element {
+  useAppLanguage()
   return (
-    <label className="flex items-center gap-1.5 py-0.5" style={{ paddingLeft: indent(node.depth) }}>
+    <label
+      className="flex items-center gap-1.5 py-0.5"
+      style={{ paddingInlineStart: indent(node.depth) }}
+    >
       <span aria-hidden className="size-4 shrink-0" />
       <Checkbox
         checked={chosen}
         disabled={finished}
         onCheckedChange={(checked) => onChoose(Boolean(checked))}
       />
-      <span className="min-w-0 flex-1 truncate font-mono text-[11.5px]">{node.name}</span>
+      <span dir="auto" className="min-w-0 flex-1 truncate font-mono text-[11.5px]">
+        {node.name}
+      </span>
       <span className="shrink-0 font-mono text-[11.5px] text-muted-foreground">
-        {formatBytes(node.length)}
+        {tr(formatBytes(node.length))}
       </span>
       {done !== undefined && (
-        <span className="w-14 shrink-0 text-right font-mono text-[11.5px] tabular-nums text-[var(--text-secondary)]">
-          {!chosen ? 'Skipped' : finished ? 'Done' : `${formatPercent(done, node.length)}%`}
+        <span className="w-14 shrink-0 text-end font-mono text-[11.5px] tabular-nums text-[var(--text-secondary)]">
+          {tr(!chosen ? 'Skipped' : finished ? 'Done' : `${formatPercent(done, node.length)}%`)}
         </span>
       )}
     </label>
@@ -239,6 +247,7 @@ export function TorrentFiles({
   pieces: TorrentPieceState[]
   selected: number[] | undefined
 }): React.JSX.Element | null {
+  useAppLanguage()
   const [files, setFiles] = useState<TorrentFileEntry[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
@@ -277,7 +286,7 @@ export function TorrentFiles({
       />
       {error && (
         <p role="alert" className="text-[12px] text-[var(--color-danger)]">
-          {error}
+          {tr(error)}
         </p>
       )}
     </div>

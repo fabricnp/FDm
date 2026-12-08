@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import type { DownloadState, TorrentTrackersResult } from '@shared/types'
 import { parseTrackerList } from '@shared/torrentTrackers'
 import { useEffect, useState } from 'react'
@@ -26,6 +27,7 @@ export function TrackersDialog({
   download: DownloadState | null
   onClose: () => void
 }): React.JSX.Element {
+  useAppLanguage()
   const [data, setData] = useState<TorrentTrackersResult | null>(null)
   const [input, setInput] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -103,35 +105,42 @@ export function TrackersDialog({
     <Dialog open={isOpen} onOpenChange={(open) => !open && close()} disablePointerDismissal>
       <DialogContent showCloseButton={false} className="sm:max-w-[480px]">
         <DialogHeader>
-          <DialogTitle>Trackers</DialogTitle>
+          <DialogTitle>{tr('Trackers')}</DialogTitle>
           <DialogDescription>
-            {download?.fileName
-              ? `Trackers for ${download.fileName}.`
-              : 'Manage torrent announce URLs.'}{' '}
-            Trackers help discover peers sharing this torrent.
+            {tr(
+              download?.fileName
+                ? `Trackers for ${download.fileName}.`
+                : 'Manage torrent announce URLs.'
+            )}{' '}
+            {tr('Trackers help discover peers sharing this torrent.')}
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-3 py-1">
           {data?.isPrivate && (
             <div className="rounded-[7px] border border-amber-500/30 bg-amber-500/10 p-2.5 text-[12px] text-amber-600 dark:text-amber-400">
-              This is a private torrent. External trackers cannot be added to private swarms.
+              {tr(
+                'This is a private torrent. External trackers cannot be added to private swarms.'
+              )}
             </div>
           )}
 
           <div className="flex flex-col gap-1.5">
             <span className="text-[12px] font-medium text-foreground">
-              Active trackers ({loading ? '…' : allTrackers.length})
+              {tr('Active trackers (')}
+              {loading ? '…' : allTrackers.length})
             </span>
             <div
               tabIndex={0}
-              aria-label="Active trackers"
+              aria-label={tr('Active trackers')}
               className="max-h-40 overflow-y-auto rounded-[8px] border border-border bg-card/60 p-2 font-mono text-[11px] select-text"
             >
               {loading ? (
-                <div className="text-muted-foreground">Loading trackers…</div>
+                <div className="text-muted-foreground">{tr('Loading trackers…')}</div>
               ) : allTrackers.length === 0 ? (
-                <div className="text-muted-foreground">No announce trackers configured.</div>
+                <div className="text-muted-foreground">
+                  {tr('No announce trackers configured.')}
+                </div>
               ) : (
                 allTrackers.map(({ url, custom }, index) => (
                   <div
@@ -143,7 +152,7 @@ export function TrackersDialog({
                     </span>
                     {custom && (
                       <span className="shrink-0 rounded bg-secondary px-1 py-0.5 text-[9.5px] font-sans font-medium text-muted-foreground">
-                        Custom
+                        {tr('Custom')}
                       </span>
                     )}
                   </div>
@@ -161,11 +170,13 @@ export function TrackersDialog({
               }}
             >
               <label className="flex flex-col gap-1.5 text-[12px] font-medium text-foreground">
-                <span>Add trackers</span>
+                <span>{tr('Add trackers')}</span>
                 <Textarea
                   autoFocus={!data?.isPrivate}
-                  aria-label="New trackers"
-                  placeholder={`udp://tracker.opentrackr.org:1337/announce\nhttp://tracker.example.com/announce`}
+                  aria-label={tr('New trackers')}
+                  placeholder={tr(
+                    `udp://tracker.opentrackr.org:1337/announce\nhttp://tracker.example.com/announce`
+                  )}
                   value={input}
                   onChange={(event) => setInput(event.target.value)}
                   onKeyDown={(event) => {
@@ -179,20 +190,22 @@ export function TrackersDialog({
                 />
               </label>
               <span className="text-[11px] text-muted-foreground">
-                Paste one or more tracker URLs, separated by line breaks ({SHORTCUT} to add).
+                {tr('Paste one or more tracker URLs, separated by line breaks (')}
+                {tr(SHORTCUT)}
+                {tr(' to add).')}
               </span>
             </form>
           )}
 
           {warning && (
-            <div className="text-[12px] text-amber-600 dark:text-amber-400">{warning}</div>
+            <div className="text-[12px] text-amber-600 dark:text-amber-400">{tr(warning)}</div>
           )}
-          {error && <div className="text-[12px] text-[var(--color-danger)]">{error}</div>}
+          {error && <div className="text-[12px] text-[var(--color-danger)]">{tr(error)}</div>}
         </div>
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={close}>
-            Close
+            {tr('Close')}
           </Button>
           {!data?.isPrivate && (
             <Button
@@ -200,7 +213,7 @@ export function TrackersDialog({
               disabled={submitting || !input.trim() || data?.isPrivate}
               onClick={() => void handleAdd()}
             >
-              {submitting ? 'Adding…' : 'Add trackers'}
+              {tr(submitting ? 'Adding…' : 'Add trackers')}
             </Button>
           )}
         </DialogFooter>

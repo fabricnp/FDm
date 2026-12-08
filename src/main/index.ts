@@ -26,6 +26,7 @@ import { testKnobs } from './testKnobs'
 import type { DownloadManager } from './download/downloadManager'
 
 import { observeExit, reportFailure, setReporting } from './reporting'
+import { onLanguageChanged, translateText as tr } from '../shared/i18n'
 
 // In dev mode the app runs as the raw `electron` binary, which otherwise shows "Electron" in
 // the Dock tooltip/menu bar — must be set before the app is ready. Packaged builds already get
@@ -61,12 +62,18 @@ function ensureTray(): Tray {
   tray.setToolTip('FDm')
   tray.on('click', () => bringForward(ensureWindow()))
   tray.on('double-click', () => bringForward(ensureWindow()))
+  refreshTrayMenu()
+  return tray
+}
+
+function refreshTrayMenu(): void {
+  if (!tray || tray.isDestroyed()) return
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: 'Open FDm', click: () => bringForward(ensureWindow()) },
+      { label: tr('Open FDm'), click: () => bringForward(ensureWindow()) },
       { type: 'separator' },
       {
-        label: 'Quit FDm',
+        label: tr('Quit FDm'),
         click: () => {
           isQuitting = true
           app.quit()
@@ -74,8 +81,8 @@ function ensureTray(): Tray {
       }
     ])
   )
-  return tray
 }
+onLanguageChanged(refreshTrayMenu)
 
 /** Only once the app is ready. */
 function ensureWindow(): BrowserWindow {
@@ -183,9 +190,11 @@ function createWindow(): void {
         hasShownTrayNotification = true
         if (!testKnobs.userDataDir && Notification.isSupported()) {
           new Notification({
-            title: 'FDm is still downloading',
+            title: tr('FDm is still downloading'),
             icon,
-            body: 'Downloads will continue in the background. Open FDm again, or use its tray icon, to quit.'
+            body: tr(
+              'Downloads will continue in the background. Open FDm again, or use its tray icon, to quit.'
+            )
           }).show()
         }
       }
@@ -209,14 +218,14 @@ function createWindow(): void {
   mainWindow.webContents.on('context-menu', (_, { isEditable, selectionText, editFlags }) => {
     const template: Electron.MenuItemConstructorOptions[] = isEditable
       ? [
-          { role: 'cut', enabled: editFlags.canCut },
-          { role: 'copy', enabled: editFlags.canCopy },
-          { role: 'paste', enabled: editFlags.canPaste },
+          { role: 'cut', label: tr('Cut'), enabled: editFlags.canCut },
+          { role: 'copy', label: tr('Copy'), enabled: editFlags.canCopy },
+          { role: 'paste', label: tr('Paste'), enabled: editFlags.canPaste },
           { type: 'separator' },
-          { role: 'selectAll', enabled: editFlags.canSelectAll }
+          { role: 'selectAll', label: tr('Select All'), enabled: editFlags.canSelectAll }
         ]
       : selectionText.trim()
-        ? [{ role: 'copy' }]
+        ? [{ role: 'copy', label: tr('Copy') }]
         : []
     if (template.length) Menu.buildFromTemplate(template).popup()
   })

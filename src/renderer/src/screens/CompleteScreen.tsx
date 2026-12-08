@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import type { DownloadState, FinishedDownload, NzbFileState, NzbPostProcess } from '@shared/types'
 import { AlertTriangle, Info } from 'lucide-react'
 import { HeroBand } from '../components/HeroBand'
@@ -7,6 +8,7 @@ import { useNetworkVisuals } from '../hooks/useNetworkVisuals'
 import { useAppStore } from '../store/useAppStore'
 import {
   describeFileCount,
+  describeError,
   dirnameOf,
   formatBytes,
   formatDuration,
@@ -29,7 +31,9 @@ function usenetNote(
 ): { warning: boolean; text: string } | null {
   const note = usenetTodo(files, backupError, done)
   if (!fromBackup) return note
-  const backup = `${fromBackup} ${fromBackup === 1 ? 'article' : 'articles'} came from the backup server.`
+  const backup = tr(
+    `${fromBackup} ${fromBackup === 1 ? 'article' : 'articles'} came from the backup server.`
+  )
   return note ? { ...note, text: `${note.text} ${backup}` } : { warning: false, text: backup }
 }
 
@@ -46,19 +50,32 @@ function usenetTodo(
     const text = par2
       ? `${missing} ${articles} on the news server, so some files have gaps. Repair them with the download’s .par2 files${archive ? ' before unpacking' : ''}.`
       : `${missing} ${articles} on the news server, so some files have gaps, and this download has no .par2 files to repair them with.`
-    return { warning: true, text: [text, done.note, backupError].filter(Boolean).join(' ') }
+    return {
+      warning: true,
+      text: [
+        tr(text),
+        done.note && describeError(done.note),
+        backupError && describeError(backupError)
+      ]
+        .filter(Boolean)
+        .join(' ')
+    }
   }
   if (archive && !done.unpacked) {
-    const text = 'The files are as posted: unpack the archive to get at what’s inside.'
-    return done.note ? { warning: true, text: `${text} ${done.note}` } : { warning: false, text }
+    const text = tr('The files are as posted: unpack the archive to get at what’s inside.')
+    return done.note
+      ? { warning: true, text: `${text} ${describeError(done.note)}` }
+      : { warning: false, text }
   }
   if (done.repaired || done.unpacked) {
     const steps = [
       done.repaired &&
-        `${missing} missing ${missing === 1 ? 'article' : 'articles'} repaired with the .par2 files`,
-      done.unpacked && 'unpacked'
+        tr(
+          `${missing} missing ${missing === 1 ? 'article' : 'articles'} repaired with the .par2 files`
+        ),
+      done.unpacked && tr('unpacked')
     ]
-    const text = steps.filter(Boolean).join(', then ')
+    const text = steps.filter(Boolean).join(tr(', then '))
     return { warning: false, text: `${text[0].toUpperCase()}${text.slice(1)}.` }
   }
   return null
@@ -70,6 +87,7 @@ export function CompleteScreen({
   /** Just finished, or as history keeps it. */
   download: DownloadState | FinishedDownload
 }): React.JSX.Element {
+  useAppLanguage()
   const formatSpeed = useFormatSpeed()
   const homeDir = useAppStore((store) => store.homeDir)
   const networkVisual = useNetworkVisuals()
@@ -122,7 +140,8 @@ export function CompleteScreen({
     <div className="flex h-full flex-col bg-background">
       <DetailHeader download={download} />
       <div role="status" className="sr-only">
-        Download complete: {download.fileName}
+        {tr('Download complete: ')}
+        {download.fileName}
       </div>
       <HeroBand>
         <div className="flex items-center gap-[18px]">
@@ -143,23 +162,23 @@ export function CompleteScreen({
               {download.fileName}
             </div>
             <div className="mt-[5px] truncate font-mono text-[11.5px] leading-[1.3] text-muted-foreground">
-              {files && `${describeFileCount(files.chosen, files.total)} · `}
-              {formatBytes(finalSize)} ·{' '}
+              {tr(files && `${describeFileCount(files.chosen, files.total)} · `)}
+              {tr(formatBytes(finalSize))} ·{' '}
               {missing
-                ? 'moved or deleted since'
+                ? tr('moved or deleted since')
                 : toDisplayPath(dirnameOf(download.destinationPath), homeDir)}
             </div>
           </div>
           <div className="flex flex-col items-end gap-[5px]">
             <div className="font-mono text-[9px] leading-none font-medium tracking-[0.16em] text-muted-foreground">
-              AVERAGE
+              {tr('AVERAGE')}
             </div>
             <div className="flex items-baseline gap-1.5">
               <div className="font-mono text-[26px] leading-[0.9] font-semibold tracking-[-0.02em] tabular-nums text-foreground">
-                {avgSpeedValue}
+                {tr(avgSpeedValue)}
               </div>
               <div className="font-mono text-[11px] leading-none font-medium text-muted-foreground">
-                {avgSpeedUnit}
+                {tr(avgSpeedUnit)}
               </div>
             </div>
           </div>
@@ -176,7 +195,7 @@ export function CompleteScreen({
           ) : (
             <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
           )}
-          {note.text}
+          {tr(note.text)}
         </div>
       )}
 
@@ -213,21 +232,21 @@ export function CompleteScreen({
           <div
             key={stat.label}
             className={`flex flex-col gap-[5px] p-[11px_14px] ${
-              index > 0 ? 'border-l-[0.5px] border-border' : ''
+              index > 0 ? 'border-s-[0.5px] border-border' : ''
             }`}
           >
             <div className="font-mono text-[9px] leading-none font-medium tracking-[0.14em] text-muted-foreground uppercase">
-              {stat.label}
+              {tr(stat.label)}
             </div>
             <div className="font-mono text-[14px] leading-none font-medium tabular-nums">
-              {stat.value}
+              {tr(stat.value)}
             </div>
           </div>
         ))}
       </div>
 
       <div className="mx-5 mb-4 flex flex-col gap-2">
-        <h2 className={sectionHeaderClass}>Speed over the download</h2>
+        <h2 className={sectionHeaderClass}>{tr('Speed over the download')}</h2>
         <ThroughputChart
           order={groups.map((g, i) => ({
             interfaceId: g.id,
@@ -240,7 +259,7 @@ export function CompleteScreen({
       </div>
 
       <div className="mx-5 mb-5 flex flex-1 flex-col gap-[9px]">
-        <h2 className={sectionHeaderClass}>Contribution by network</h2>
+        <h2 className={sectionHeaderClass}>{tr('Contribution by network')}</h2>
         <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-muted">
           {groups.map((group, index) => (
             <div
@@ -261,21 +280,25 @@ export function CompleteScreen({
               </div>
               <div className="flex-1" />
               <div className="font-mono text-[11.5px] leading-none text-[var(--text-secondary)]">
-                {formatBytes(group.bytesDownloaded)} ·{' '}
+                {tr(formatBytes(group.bytesDownloaded))} ·{' '}
                 {Math.round((group.bytesDownloaded / totalWeight) * 100)}%
               </div>
             </div>
           ))}
         </div>
         <div className="mt-auto pt-3 font-mono text-[11px] leading-[1.4] text-muted-foreground">
-          {[
-            `written in ${totalChunkCount} ${isTorrent ? 'pieces' : download.kind === 'nzb' ? 'articles' : 'chunks'}`,
-            // What its peers got from it while it downloaded.
-            isTorrent && `uploaded ${formatBytes(download.bytesUploaded ?? 0)}`,
-            `${totalRetries} ${totalRetries === 1 ? 'retry' : 'retries'}`
-          ]
-            .filter(Boolean)
-            .join(' · ')}
+          {tr(
+            [
+              tr(
+                `written in ${totalChunkCount} ${tr(isTorrent ? 'pieces' : download.kind === 'nzb' ? 'articles' : 'chunks')}`
+              ),
+              // What its peers got from it while it downloaded.
+              isTorrent && tr(`uploaded ${formatBytes(download.bytesUploaded ?? 0)}`),
+              `${totalRetries} ${tr(totalRetries === 1 ? 'retry' : 'retries')}`
+            ]
+              .filter(Boolean)
+              .join(' · ')
+          )}
         </div>
       </div>
     </div>

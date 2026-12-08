@@ -2,10 +2,17 @@ import { api } from './api'
 import { reach } from './plexo'
 import { excluded, loadSettings, saveSettings } from './settings'
 import { youtubeVideoUrl } from '../../src/shared/youtube'
+import { localizeDocument, setExtensionLanguage, t } from './i18n'
 
 const element = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T
 const ALL_SITES = { origins: ['<all_urls>'] }
 let sending = false
+let resultKey = ''
+
+function showResult(key: string): void {
+  resultKey = key
+  element('media-result').textContent = t(key)
+}
 
 function launchDesktopApp(): void {
   const link = document.createElement('a')
@@ -41,14 +48,18 @@ async function render(): Promise<void> {
     // Firefox lets the user withhold site access, which reading a site's cookies needs.
     api.permissions.contains(ALL_SITES)
   ])
+  setExtensionLanguage(settings.language)
+  localizeDocument()
+  element('right-click-hint').textContent = t('Right-click a link → {0}', t('Download with FDm'))
+  if (resultKey) showResult(resultKey)
   const [tone, text] =
     reached === 'closed'
-      ? ['', 'Disconnected from FDm']
+      ? ['', t('Not connected')]
       : reached === 'update'
-        ? ['warn', 'Update FDm']
+        ? ['warn', `${t('Update')} FDm`]
         : settings.capture
-          ? ['ok', 'Connected']
-          : ['', 'Capture off']
+          ? ['ok', t('Connected to FDm')]
+          : ['', t('Off')]
   element('status-dot').className = `dot ${tone}`
   element('status-text').textContent = text
   element('access').hidden = access
@@ -56,8 +67,8 @@ async function render(): Promise<void> {
 
   element<HTMLInputElement>('capture').checked = settings.capture
   element('capture-hint').textContent = settings.capture
-    ? 'File downloads open in FDm. Your browser takes over if FDm can’t accept the file.'
-    : 'Downloads stay in the browser.'
+    ? t('Send downloads to FDm; otherwise use the browser.')
+    : t('Keep downloads in browser')
 
   element('site-row').hidden = host === null
   element('media-action').hidden = !host
@@ -69,10 +80,10 @@ async function render(): Promise<void> {
     element<HTMLButtonElement>('download-media').disabled = sending || !site.checked
     element('site-host').textContent = host
     element('site-hint').textContent = !settings.capture
-      ? 'Capture is off everywhere.'
+      ? t('Off')
       : on
-        ? 'Downloads from this site go to FDm.'
-        : 'Downloads from this site stay in the browser.'
+        ? t('Download with FDm')
+        : t('Keep downloads in browser')
   }
 }
 
@@ -80,28 +91,28 @@ element('download-media').addEventListener('click', async () => {
   if (sending) return
   sending = true
   const button = element<HTMLButtonElement>('download-media')
-  const result = element('media-result')
   button.disabled = true
-  result.textContent = 'Looking for the visible player…'
+  showResult('Checking…')
   try {
     const [tab] = await api.tabs.query({ active: true, currentWindow: true })
     if (tab?.id === undefined) throw new Error('Missing tab')
     const frameId = await mediaFrame(tab.id)
     const reply = await api.tabs.sendMessage(tab.id, { downloadVisibleMedia: true }, { frameId })
-    result.textContent =
+    showResult(
       reply === 'opened'
         ? 'Opened in FDm.'
         : reply === 'closed'
-          ? 'Could not connect. Start Fabric Download Manager from your applications menu, then retry.'
+          ? 'Open FDm, then return to your download.'
           : reply === 'update'
-            ? 'Update the FDm desktop app to use this extension.'
+            ? 'Update'
             : reply === 'unconfirmed'
-              ? 'FDm received the request. Check its window before retrying.'
+              ? 'Check the FDm window before retrying.'
               : reply === 'disabled'
-                ? 'Turn on capture for this site first.'
-                : 'No supported media found. Play the video or use the button inside an embedded player.'
+                ? 'Capture downloads'
+                : 'No downloadable media found.'
+    )
   } catch {
-    result.textContent = 'Refresh this tab and check that the extension has access to this site.'
+    showResult('Check your connection and try again.')
   } finally {
     sending = false
     button.disabled = !element<HTMLInputElement>('site').checked

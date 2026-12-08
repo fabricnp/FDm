@@ -80,8 +80,9 @@ test('scheduled intent survives restart, while expiration stays blocked until di
 })
 
 test('a restart inside the window continues scheduled work', async ({ plexo, serve }) => {
-  const minute = new Date().getHours() * 60 + new Date().getMinutes()
-  const open = { ...schedule, startMinute: (minute + 1420) % 1440, endMinute: (minute + 20) % 1440 }
+  const open = { ...schedule, startMinute: 0, endMinute: 23 * 60 + 59 }
+  const now = at(1, 1)
+  await clock(plexo, now)
   await plexo.api.updateSettings({ downloadSchedule: open })
   const origin = await serve({ size: 24 * BLOCK })
   const held = origin.hold(4 * BLOCK)
@@ -90,6 +91,7 @@ test('a restart inside the window continues scheduled work', async ({ plexo, ser
   await plexo.quit()
   origin.release()
   await plexo.launch()
+  await clock(plexo, now)
   await expect.poll(async () => (await plexo.byId(id))?.status).toBe('completed')
 })
 
@@ -365,16 +367,19 @@ test('quitting during the cutoff saves progress and leaves the restored queue st
   plexo,
   serve
 }) => {
-  await clock(plexo, at(1, 0))
+  await clock(plexo, at(1, 1))
   await plexo.api.updateSettings({ downloadSchedule: { ...schedule, endDate: '2000-01-02' } })
   const origin = await serve({ size: 24 * BLOCK })
   const held = origin.hold(4 * BLOCK)
   const id = await plexo.start(origin.url(), origin.sha256)
   await held
   await clock(plexo, at(1, 7))
-  await plexo.quit()
+  await expect.poll(async () => (await plexo.byId(id))?.status).toBe('queued')
+  expect((await plexo.byId(id))?.bytesDownloaded).toBeGreaterThan(0)
   origin.release()
+  await plexo.quit()
   await plexo.launch()
+  await clock(plexo, at(1, 7))
   const restored = await plexo.byId(id)
   expect(restored?.status).toBe('queued')
   expect(restored?.bytesDownloaded).toBeGreaterThan(0)

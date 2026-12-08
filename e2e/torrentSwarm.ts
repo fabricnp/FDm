@@ -105,6 +105,11 @@ export class Swarm {
       .reduce((sum, torrent) => sum + torrent.uploaded, 0)
   }
 
+  /** Gate piece delivery while a UI test changes its selection; peers still connect. */
+  limitUpload(bytesPerSecond: number): void {
+    for (const client of this.clients) client.throttleUpload(bytesPerSecond)
+  }
+
   async stop(): Promise<void> {
     await Promise.all(
       this.clients.splice(0).map((client) => new Promise((done) => client.destroy(done)))

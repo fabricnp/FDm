@@ -1,6 +1,13 @@
 import { api } from './api'
 import { desktopConnection } from './plexo'
 import { loadSettings, saveSettings, siteOf } from './settings'
+import {
+  LANGUAGE_OPTIONS,
+  localizeDocument,
+  setExtensionLanguage,
+  t,
+  type ExtensionLanguage
+} from './i18n'
 
 const element = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T
 
@@ -15,6 +22,14 @@ function launchDesktopApp(): void {
 
 async function render(): Promise<void> {
   const settings = await loadSettings()
+  setExtensionLanguage(settings.language)
+  localizeDocument()
+  const language = element<HTMLSelectElement>('language')
+  language.replaceChildren(
+    new Option(t('(system default)'), 'auto'),
+    ...LANGUAGE_OPTIONS.map(({ value, label }) => new Option(label, value))
+  )
+  language.value = settings.language
   element<HTMLInputElement>('capture').checked = settings.capture
   element<HTMLInputElement>('skip-small').checked = settings.skipSmall
   const minimum = element<HTMLInputElement>('min-mb')
@@ -30,8 +45,9 @@ async function render(): Promise<void> {
       const remove = document.createElement('button')
       remove.type = 'button'
       remove.className = 'ghost'
-      remove.textContent = 'Remove'
-      remove.setAttribute('aria-label', `Remove ${site}`)
+      remove.textContent = t('Remove')
+      remove.setAttribute('aria-label', `${t('Remove')} ${site}`)
+      name.dir = 'ltr'
       remove.addEventListener('click', () => {
         void saveSettings({ sites: settings.sites.filter((other) => other !== site) })
       })
@@ -40,6 +56,7 @@ async function render(): Promise<void> {
     })
   )
   element('no-sites').hidden = settings.sites.length > 0
+  await renderConnection()
 }
 
 async function renderConnection(): Promise<void> {
@@ -48,16 +65,20 @@ async function renderConnection(): Promise<void> {
   element('dot').className = `dot ${reached === 'ok' ? 'ok' : reached === 'update' ? 'warn' : ''}`
   element('connection').textContent =
     reached === 'ok'
-      ? 'Connected to FDm'
+      ? t('Connected to FDm')
       : reached === 'update'
-        ? 'Update FDm to use this extension'
-        : 'Disconnected from FDm'
+        ? `${t('Update')} FDm`
+        : t('Not connected')
   element('open-plexo').hidden = reached !== 'closed'
   element('port').textContent = connection.status === 'ok' ? `127.0.0.1:${connection.port}` : ''
 }
 
 element<HTMLInputElement>('capture').addEventListener('change', (event) => {
   void saveSettings({ capture: (event.target as HTMLInputElement).checked })
+})
+
+element<HTMLSelectElement>('language').addEventListener('change', (event) => {
+  void saveSettings({ language: (event.target as HTMLSelectElement).value as ExtensionLanguage })
 })
 element<HTMLInputElement>('skip-small').addEventListener('change', (event) => {
   void saveSettings({ skipSmall: (event.target as HTMLInputElement).checked })
@@ -84,7 +105,6 @@ element('open-plexo').addEventListener('click', () => {
   window.setTimeout(() => void renderConnection(), 1200)
 })
 
-element('version').textContent = `Extension ${api.runtime.getManifest().version}`
+element('version').textContent = `FDm ${api.runtime.getManifest().version}`
 api.storage.onChanged.addListener(() => void render())
 void render()
-void renderConnection()

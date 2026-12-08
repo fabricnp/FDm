@@ -452,7 +452,13 @@ test.describe('the download page', () => {
     const { page, close } = await openPage(BROWSERS.chromeWindows, { releases: [hostile] })
     try {
       await expect(page.locator('#release-meta')).toContainText('<img src=x onerror=')
-      await expect(page.locator('#downloads img')).toHaveCount(0)
+      // The static Edge badge is legitimate; release text must not create any other image.
+      await expect(page.locator('#downloads img')).toHaveCount(1)
+      await expect(page.locator('#downloads img')).toHaveAttribute(
+        'src',
+        'assets/edge-addon-logo.png'
+      )
+      await expect(page.locator('#downloads [onerror], #downloads [onload]')).toHaveCount(0)
       await expect(page.locator('a[href^="javascript:"]')).toHaveCount(0)
       await expect(page).toHaveTitle(/FDm/)
     } finally {

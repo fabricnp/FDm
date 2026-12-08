@@ -1,3 +1,5 @@
+import { translateText as tr } from '../i18n'
+import { useTranslation } from '../i18n'
 import type { SpeedUnit } from '@shared/types'
 import { Settings } from 'lucide-react'
 import { useFreeSpace } from '../hooks/useFreeSpace'
@@ -16,6 +18,7 @@ const isMac = window.plexo.platform === 'darwin'
 const SETTINGS_SHORTCUT = isMac ? '⌘,' : 'Ctrl+,'
 /** MB/s or Mbps for every speed in the app; sits with the theme toggle as a view preference. */
 function SpeedUnitToggle(): React.JSX.Element {
+  const t = useTranslation()
   const speedUnit = useAppStore((store) => store.speedUnit)
   const setSpeedUnit = useAppStore((store) => store.setSpeedUnit)
   return (
@@ -23,7 +26,7 @@ function SpeedUnitToggle(): React.JSX.Element {
       <TooltipTrigger
         render={
           <ToggleGroup
-            aria-label="Speed units"
+            aria-label={t('Speed units')}
             value={[speedUnit]}
             onValueChange={(values) => {
               // Clicking the pressed one would unpress it; one unit is always on.
@@ -39,13 +42,13 @@ function SpeedUnitToggle(): React.JSX.Element {
                 value={unit}
                 className="h-full rounded-[4px] px-1.5 font-mono text-[11px] font-medium text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground"
               >
-                {unit === 'bytes' ? 'MB/s' : 'Mbps'}
+                {tr(unit === 'bytes' ? 'MB/s' : 'Mbps')}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
         }
       />
-      <TooltipContent>Speed units</TooltipContent>
+      <TooltipContent>{t('Speed units')}</TooltipContent>
     </Tooltip>
   )
 }
@@ -54,6 +57,7 @@ function SpeedUnitToggle(): React.JSX.Element {
  * slow mode switch, and view preferences. Speeds and their limits are left to the screens that
  * show them — repeated down here they only doubled up, or read as a limit with no cause. */
 export function StatusBar(): React.JSX.Element {
+  const t = useTranslation()
   const formatSpeedLimit = useFormatSpeedLimit()
   const { message } = useDownloadSchedule()
   // A count, not the downloads: progress ticks don't re-render the footer.
@@ -70,14 +74,14 @@ export function StatusBar(): React.JSX.Element {
 
   // Limits show by the speeds they cap (the Downloading screen, the networks menu), not here.
   const status = [
-    free !== null && `${formatBytes(free)} free`,
-    waiting > 0 && `${waiting} waiting`
+    free !== null && tr(`${formatBytes(free)} free`),
+    waiting > 0 && tr(`${waiting} waiting`)
   ].filter(Boolean)
 
   return (
     <ScreenFooter className="gap-4 font-mono text-[11.5px] text-muted-foreground">
       <span className="min-w-0 flex-1 truncate tabular-nums">{status.join(' · ')}</span>
-      {message && <span className="truncate">{message}</span>}
+      {message && <span className="truncate">{tr(message)}</span>}
       {/* Controls, most-flipped first: the edge holds the set-once view preferences. */}
       <div className="flex shrink-0 items-center gap-3">
         <UpdateIndicator />
@@ -85,12 +89,15 @@ export function StatusBar(): React.JSX.Element {
           <TooltipTrigger
             render={
               <label className="flex items-center gap-2">
-                Slow mode
+                {t('Slow mode')}
                 <Switch checked={slowMode} onCheckedChange={setSlowMode} />
               </label>
             }
           />
-          <TooltipContent>Limit downloads to {formatSpeedLimit(slowModeSpeed)}</TooltipContent>
+          <TooltipContent>
+            {tr('Limit downloads to ')}
+            {tr(formatSpeedLimit(slowModeSpeed))}
+          </TooltipContent>
         </Tooltip>
         <SpeedUnitToggle />
         <ThemeToggle />
@@ -99,7 +106,7 @@ export function StatusBar(): React.JSX.Element {
             render={
               <button
                 type="button"
-                aria-label="Settings"
+                aria-label={t('Settings')}
                 onClick={() => openSettings()}
                 className="flex size-[26px] shrink-0 cursor-default items-center justify-center rounded-[6px] border-[0.5px] border-border bg-secondary text-[var(--text-secondary)] hover:text-foreground [-webkit-app-region:no-drag]"
               >
@@ -107,7 +114,9 @@ export function StatusBar(): React.JSX.Element {
               </button>
             }
           />
-          <TooltipContent>Settings ({SETTINGS_SHORTCUT})</TooltipContent>
+          <TooltipContent>
+            {t('Settings')} ({tr(SETTINGS_SHORTCUT)})
+          </TooltipContent>
         </Tooltip>
       </div>
     </ScreenFooter>

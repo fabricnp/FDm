@@ -1,5 +1,9 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import { DEFAULT_DOWNLOAD_SCHEDULE, scheduleTime, validSchedule } from '@shared/downloadSchedule'
 import { PrivacyPage } from './ReportingPreference'
+import { LANGUAGES, useTranslation } from '../i18n'
+import { formatAppDate } from '@shared/i18n'
+import type { AppLanguage } from '@shared/types'
 import { ScheduleFields } from './ScheduleFields'
 import { DATA_LIMIT_PERIODS, dataUsageLabel, nextDataReset } from '@shared/dataLimits'
 import {
@@ -49,6 +53,7 @@ type Draft = Pick<
   | 'networkPreferences'
   | 'downloadSchedule'
   | 'defaultDestinationDir'
+  | 'language'
 >
 
 /** All downloads as a fresh install has them. */
@@ -92,6 +97,7 @@ function NumberInput({
   disabled?: boolean
   onChange: (bytes: number) => void
 }): React.JSX.Element {
+  useAppLanguage()
   // Keep the draft as typed; changing units remounts it using the same byte value. Rounded, as
   // bytes saved in one unit rarely come out whole in another (20 MB/s is 167.77216 Mbps) — but
   // under one by significant digits, not decimals: 1 KB/s is 0.000977 MB/s, and two decimals read
@@ -103,7 +109,7 @@ function NumberInput({
   return (
     <span className="flex items-center gap-2">
       <Input
-        aria-label={label}
+        aria-label={tr(label)}
         inputMode="decimal"
         disabled={disabled}
         value={text}
@@ -113,9 +119,9 @@ function NumberInput({
           const converted = Math.round(value * unitBytes)
           if (Number.isSafeInteger(converted) && converted > 0) onChange(converted)
         }}
-        className="w-20 text-right font-mono tabular-nums"
+        className="w-20 text-end font-mono tabular-nums"
       />
-      <span className="font-mono text-[12px] text-muted-foreground">{unit}</span>
+      <span className="font-mono text-[12px] text-muted-foreground">{tr(unit)}</span>
     </span>
   )
 }
@@ -131,6 +137,7 @@ function SpeedInput({
   disabled?: boolean
   onChange: (bytes: number) => void
 }): React.JSX.Element {
+  useAppLanguage()
   const unit = SPEED_UNITS[useAppStore((store) => store.speedUnit)]
   return (
     <NumberInput
@@ -138,7 +145,7 @@ function SpeedInput({
       bytes={bytes}
       unit={unit.label}
       unitBytes={unit.bytes}
-      label={`${label}, in ${unit.label}`}
+      label={tr(`${label}, in ${unit.label}`)}
       disabled={disabled}
       onChange={onChange}
     />
@@ -164,6 +171,7 @@ function LimitChoice({
   unitBytes?: number
   onChange: (bytes: number | undefined) => void
 }): React.JSX.Element {
+  const t = useTranslation()
   const name = useId()
   const [lastValue, setLastValue] = useState(value ?? fallback)
   const enabled = value !== undefined
@@ -172,7 +180,7 @@ function LimitChoice({
     onChange(bytes)
   }
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-col gap-2">
+    <div role="radiogroup" aria-label={tr(label)} className="flex flex-col gap-2">
       <label className="flex w-fit items-center gap-2.5 text-[13px]">
         <input
           type="radio"
@@ -184,7 +192,7 @@ function LimitChoice({
           }}
           className="size-4 accent-[var(--brand-accent)]"
         />
-        No limit
+        {t('No limit')}
       </label>
       <div className="flex flex-wrap items-center gap-2.5">
         <label className="flex items-center gap-2.5 text-[13px]">
@@ -195,13 +203,13 @@ function LimitChoice({
             onChange={() => onChange(lastValue)}
             className="size-4 accent-[var(--brand-accent)]"
           />
-          Limit to
+          {t('Limit to')}
         </label>
         {unit === undefined || unitBytes === undefined ? (
           <SpeedInput
             key={enabled ? 'on' : 'off'}
             bytes={value ?? lastValue}
-            label={label}
+            label={tr(label)}
             disabled={!enabled}
             onChange={changeValue}
           />
@@ -211,7 +219,7 @@ function LimitChoice({
             bytes={value ?? lastValue}
             unit={unit}
             unitBytes={unitBytes}
-            label={`${label}, in ${unit}`}
+            label={tr(`${label}, in ${unit}`)}
             disabled={!enabled}
             onChange={changeValue}
           />
@@ -231,6 +239,7 @@ function GeneralPage({
   draft: Draft
   change: (patch: Partial<Draft>) => void
 }): React.JSX.Element {
+  const t = useTranslation()
   const homeDir = useAppStore((store) => store.homeDir)
   const downloadsDir = useAppStore((store) => store.downloadsDir)
   const destinationDir = useAppStore((store) => store.destinationDir)
@@ -267,29 +276,29 @@ function GeneralPage({
   return (
     <>
       <div className="flex flex-col gap-1 pb-3">
-        <h3 className="font-sans text-[18px] leading-none font-semibold">All downloads</h3>
+        <h3 className="font-sans text-[18px] leading-none font-semibold">{t('All downloads')}</h3>
         <div className="font-mono text-[12px] text-muted-foreground">
-          {running === 0 ? 'No active downloads' : `${running} downloading right now`}
+          {tr(running === 0 ? t('No active downloads') : `${running} downloading right now`)}
         </div>
       </div>
 
       <ChromeSetup />
       <section className={sectionClass}>
-        <h4 className={headingClass}>Default download folder</h4>
+        <h4 className={headingClass}>{t('Default download folder')}</h4>
         <p className={hintClass}>
-          New downloads start here rather than remembering one-off folder changes.
+          {t('New downloads start here rather than remembering one-off folder changes.')}
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1 truncate font-mono text-[12.5px]">
             {toDisplayPath(effectiveDestinationDir, homeDir)}
             {usesSystemDefault && (
-              <span className="ml-2 font-sans text-[11px] text-muted-foreground">
-                (system default)
+              <span className="ms-2 font-sans text-[11px] text-muted-foreground">
+                {t('(system default)')}
               </span>
             )}
             {pinnedFolderMissing && (
-              <span className="ml-2 font-sans text-[11px] text-[var(--color-danger)]">
-                (folder missing — falls back to system default)
+              <span className="ms-2 font-sans text-[11px] text-[var(--color-danger)]">
+                {t('(folder missing — falls back to system default)')}
               </span>
             )}
           </div>
@@ -302,7 +311,7 @@ function GeneralPage({
               if (chosen) change({ defaultDestinationDir: chosen })
             }}
           >
-            Change
+            {t('Change')}
           </Button>
           {draft.defaultDestinationDir !== undefined && (
             <Button
@@ -311,17 +320,17 @@ function GeneralPage({
               size="sm"
               onClick={() => change({ defaultDestinationDir: undefined })}
             >
-              Reset to default
+              {t('Reset to default')}
             </Button>
           )}
         </div>
       </section>
 
       <section className={sectionClass}>
-        <h4 className={headingClass}>Total speed</h4>
-        <p className={hintClass}>Limits the combined download speed across all networks.</p>
+        <h4 className={headingClass}>{t('Total speed')}</h4>
+        <p className={hintClass}>{t('Limits the combined download speed across all networks.')}</p>
         <LimitChoice
-          label="Total speed"
+          label={t('Total speed')}
           value={speedLimit}
           fallback={20 * MB}
           onChange={(speedLimit) => change({ speedLimit })}
@@ -329,40 +338,42 @@ function GeneralPage({
       </section>
 
       <section className={sectionClass}>
-        <h4 className={headingClass}>Slow mode</h4>
+        <h4 className={headingClass}>{t('Slow mode')}</h4>
         <p className={hintClass}>
-          Replaces the total speed limit while enabled. Useful during calls or streaming.
+          {t('Replaces the total speed limit while enabled. Useful during calls or streaming.')}
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <SpeedInput
             bytes={slowModeSpeed}
-            label="Slow mode speed"
+            label={t('Slow mode speed')}
             onChange={(slowModeSpeed) => change({ slowModeSpeed })}
           />
-          <label className="ml-auto flex items-center gap-2 text-[13px]">
-            Enabled
+          <label className="ms-auto flex items-center gap-2 text-[13px]">
+            {t('Enabled')}
             <Switch checked={slowMode} onCheckedChange={(slowMode) => change({ slowMode })} />
           </label>
         </div>
       </section>
 
       <section className={sectionClass}>
-        <h4 className={headingClass}>Downloads at once</h4>
-        <p className={hintClass}>Other downloads wait in the queue and start automatically.</p>
+        <h4 className={headingClass}>{t('Downloads at once')}</h4>
+        <p className={hintClass}>
+          {t('Other downloads wait in the queue and start automatically.')}
+        </p>
         <div className="flex items-center gap-3 text-[13.5px]">
           <div className="flex items-center rounded-lg border border-input">
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Decrease simultaneous downloads"
+              aria-label={t('Decrease simultaneous downloads')}
               disabled={downloadsAtOnce <= DOWNLOADS_AT_ONCE.min}
               onClick={() => change({ downloadsAtOnce: downloadsAtOnce - 1 })}
             >
               <Minus />
             </Button>
             <output
-              aria-label="Downloads at once"
+              aria-label={t('Downloads at once')}
               className="w-8 text-center font-mono tabular-nums"
             >
               {downloadsAtOnce}
@@ -371,14 +382,14 @@ function GeneralPage({
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Increase simultaneous downloads"
+              aria-label={t('Increase simultaneous downloads')}
               disabled={downloadsAtOnce >= DOWNLOADS_AT_ONCE.max}
               onClick={() => change({ downloadsAtOnce: downloadsAtOnce + 1 })}
             >
               <Plus />
             </Button>
           </div>
-          at the same time
+          {t('at the same time')}
         </div>
       </section>
       <ScheduleFields
@@ -392,22 +403,23 @@ function GeneralPage({
           disabled={atDefaults}
           onClick={() => setConfirmReset(true)}
         >
-          Reset to defaults
+          {t('Reset to defaults')}
         </Button>
       </div>
       <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Reset all downloads to defaults?</AlertDialogTitle>
+            <AlertDialogTitle>{t('Reset all downloads to defaults?')}</AlertDialogTitle>
             <AlertDialogDescription>
-              This resets total speed, slow mode, downloads at once, default download folder and the
-              download schedule. Network limits stay unchanged.
+              {t(
+                'This resets total speed, slow mode, downloads at once, default download folder and the download schedule. Network limits stay unchanged.'
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('Cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={() => change(GENERAL_DEFAULTS)}>
-              Reset to defaults
+              {t('Reset to defaults')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -431,6 +443,7 @@ function NetworkPage({
   preference: NetworkPreference | undefined
   change: (patch: NetworkPreference) => void
 }): React.JSX.Element {
+  const t = useTranslation()
   const dataLimit = preference?.dataLimit
   const period = preference?.dataLimitPeriod ?? 'month'
   const [reset, setReset] = useState<'usage' | 'limits' | null>(null)
@@ -460,17 +473,19 @@ function NetworkPage({
   return (
     <>
       <div className="flex flex-col gap-1 pb-3">
-        <h3 className="font-sans text-[18px] leading-none font-semibold">{name}</h3>
+        <h3 className="font-sans text-[18px] leading-none font-semibold">{tr(name)}</h3>
         <div className="font-mono text-[12px] text-muted-foreground">
-          {formatBytes(used)} used by FDm {dataUsageLabel(period)}
+          {tr(formatBytes(used))} {t('used by FDm')} {tr(dataUsageLabel(period))}
         </div>
       </div>
 
       <section className={sectionClass}>
-        <h4 className={headingClass}>Speed</h4>
-        <p className={hintClass}>Limits the combined download speed on {name}.</p>
+        <h4 className={headingClass}>{t('Speed')}</h4>
+        <p className={hintClass}>
+          {t('Limits the combined download speed on')} {tr(name)}.
+        </p>
         <LimitChoice
-          label={`${name} speed`}
+          label={tr(`${name} speed`)}
           value={preference?.speedLimit}
           fallback={10 * MB}
           onChange={(speedLimit) => change({ speedLimit })}
@@ -478,21 +493,22 @@ function NetworkPage({
       </section>
 
       <section className={sectionClass}>
-        <h4 className={headingClass}>Data limit</h4>
+        <h4 className={headingClass}>{t('Data limit')}</h4>
         <p className={hintClass}>
-          Stops downloads on {name} at the limit. Uploads and other apps don’t count.
+          {t('Stops downloads on')} {tr(name)}{' '}
+          {t('at the limit. Uploads and other apps don’t count.')}
         </p>
         <LimitChoice
-          label={`${name} data limit`}
+          label={tr(`${name} data limit`)}
           value={dataLimit}
           fallback={5 * GB}
           unit="GB"
           unitBytes={GB}
           onChange={(limit) => change({ dataLimit: limit })}
         >
-          <span className="text-[12px] text-muted-foreground">per</span>
+          <span className="text-[12px] text-muted-foreground">{t('per')}</span>
           <ToggleGroup
-            aria-label={`${name} data limit period`}
+            aria-label={tr(`${name} data limit period`)}
             value={[period]}
             disabled={dataLimit === undefined}
             onValueChange={(values) => {
@@ -507,7 +523,7 @@ function NetworkPage({
           >
             {DATA_LIMIT_PERIODS.map((entry) => (
               <ToggleGroupItem key={entry.value} value={entry.value}>
-                {entry.label}
+                {tr(entry.label)}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
@@ -516,12 +532,14 @@ function NetworkPage({
           <>
             <UsageBar used={used} limit={dataLimit} period={period} />
             <p className="text-[11.5px] text-muted-foreground">
-              Resets{' '}
-              {period === 'day'
-                ? 'tomorrow at midnight'
-                : `on ${nextDataReset(period, now).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}`}
-              . {period === 'week' && 'Weeks start Monday. '}Raise the limit or reset data usage to
-              keep using this network sooner.
+              {t('Resets')}{' '}
+              {tr(
+                period === 'day'
+                  ? t('tomorrow at midnight')
+                  : `on ${formatAppDate(nextDataReset(period, now), { day: 'numeric', month: 'long' })}`
+              )}
+              . {period === 'week' && tr('Weeks start Monday. ')}
+              {t('Raise the limit or reset data usage to keep using this network sooner.')}
             </p>
           </>
         )}
@@ -533,7 +551,7 @@ function NetworkPage({
           disabled={busy || used === 0}
           onClick={() => setReset('usage')}
         >
-          Reset data usage
+          {t('Reset data usage')}
         </Button>
         <Button
           variant="secondary"
@@ -541,28 +559,32 @@ function NetworkPage({
           disabled={busy || (preference?.speedLimit === undefined && dataLimit === undefined)}
           onClick={() => setReset('limits')}
         >
-          Remove limits
+          {t('Remove limits')}
         </Button>
       </div>
       <AlertDialog open={reset !== null} onOpenChange={(open) => !open && !busy && setReset(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {reset === 'usage' ? `Reset data usage for ${name}?` : `Remove limits for ${name}?`}
+              {tr(
+                reset === 'usage' ? `Reset data usage for ${name}?` : `Remove limits for ${name}?`
+              )}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {reset === 'usage'
-                ? `This resets ${name}’s usage ${dataUsageLabel(period)} to zero. Its configured limits and usage for other periods stay unchanged. Downloads can use this network again if its data limit was reached.`
-                : `This removes ${name}’s speed and data limits. Its recorded data usage stays unchanged. The total speed limit and slow mode still apply.`}
+              {tr(
+                reset === 'usage'
+                  ? `This resets ${name}’s usage ${dataUsageLabel(period)} to zero. Its configured limits and usage for other periods stay unchanged. Downloads can use this network again if its data limit was reached.`
+                  : `This removes ${name}’s speed and data limits. Its recorded data usage stays unchanged. The total speed limit and slow mode still apply.`
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {error && (
             <p role="alert" className="text-[13px] text-destructive">
-              {error}
+              {tr(error)}
             </p>
           )}
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={busy}>{t('Cancel')}</AlertDialogCancel>
             <AlertDialogAction
               disabled={busy}
               onClick={(event) => {
@@ -570,7 +592,7 @@ function NetworkPage({
                 void confirmReset()
               }}
             >
-              {reset === 'usage' ? 'Reset data usage' : 'Remove limits'}
+              {tr(reset === 'usage' ? t('Reset data usage') : t('Remove limits'))}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -591,6 +613,7 @@ function UsenetPage({
   onEnabledChange: (enabled: boolean) => void
   onServerSaved: (server: UsenetServer) => void
 }): React.JSX.Element {
+  const t = useTranslation()
   const [editing, setEditing] = useState<'server' | 'backup' | null>(null)
   const [removing, setRemoving] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -610,23 +633,27 @@ function UsenetPage({
   return (
     <>
       <div className="flex flex-col gap-1 pb-3">
-        <h3 className="font-sans text-[18px] leading-none font-semibold">Usenet</h3>
+        <h3 className="font-sans text-[18px] leading-none font-semibold">{tr('Usenet')}</h3>
         <div className="font-mono text-[12px] text-muted-foreground">
-          {server ? server.host : 'No news server set up'}
+          {tr(server ? server.host : t('No news server set up'))}
         </div>
       </div>
 
       <section className={sectionClass}>
-        <h4 className={headingClass}>Usenet downloads</h4>
+        <h4 className={headingClass}>{t('Usenet downloads')}</h4>
         <p className={hintClass}>
-          {server === null
-            ? 'NZB links and files download from your news server, once it’s set up.'
-            : 'NZB links and files download from your news server. When off, an NZB link downloads as a plain file.'}
+          {tr(
+            server === null
+              ? t('NZB links and files download from your news server, once it’s set up.')
+              : t(
+                  'NZB links and files download from your news server. When off, an NZB link downloads as a plain file.'
+                )
+          )}
         </p>
         <label className="flex w-fit items-center gap-2 text-[13px]">
-          Enabled
+          {t('Enabled')}
           <Switch
-            aria-label="Usenet downloads"
+            aria-label={t('Usenet downloads')}
             checked={enabled}
             // Kept with the server: nothing to switch until there is one.
             disabled={!server}
@@ -636,10 +663,11 @@ function UsenetPage({
       </section>
 
       <section className={sectionClass}>
-        <h4 className={headingClass}>News server</h4>
+        <h4 className={headingClass}>{t('News server')}</h4>
         <p className={hintClass}>
-          Where NZB downloads come from, as your Usenet provider gives it. Changes to the server are
-          saved in its own window, right away.
+          {t(
+            'Where NZB downloads come from, as your Usenet provider gives it. Changes to the server are saved in its own window, right away.'
+          )}
         </p>
         {server && <ServerRows server={server} />}
         <div>
@@ -650,16 +678,17 @@ function UsenetPage({
             disabled={server === undefined}
             onClick={() => setEditing('server')}
           >
-            {server ? 'Change server' : 'Set up server'}
+            {tr(server ? t('Change server') : t('Set up server'))}
           </Button>
         </div>
       </section>
 
       <section className={sectionClass}>
-        <h4 className={headingClass}>Backup server</h4>
+        <h4 className={headingClass}>{t('Backup server')}</h4>
         <p className={hintClass}>
-          Optional, from another provider: articles your news server doesn’t have are fetched from
-          it. It’s only connected to once one is missing.
+          {t(
+            'Optional, from another provider: articles your news server doesn’t have are fetched from it. It’s only connected to once one is missing.'
+          )}
         </p>
         {server?.backup && <ServerRows server={server.backup} />}
         <div className="flex flex-wrap items-center gap-2">
@@ -671,7 +700,7 @@ function UsenetPage({
             disabled={!server}
             onClick={() => setEditing('backup')}
           >
-            {server?.backup ? 'Change backup server' : 'Set up backup server'}
+            {tr(server?.backup ? t('Change backup server') : t('Set up backup server'))}
           </Button>
           {server?.backup && (
             <Button
@@ -684,7 +713,7 @@ function UsenetPage({
                 setRemoving(true)
               }}
             >
-              Remove
+              {t('Remove')}
             </Button>
           )}
         </div>
@@ -705,19 +734,20 @@ function UsenetPage({
       <AlertDialog open={removing} onOpenChange={(open) => !open && !busy && setRemoving(false)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove the backup server?</AlertDialogTitle>
+            <AlertDialogTitle>{t('Remove the backup server?')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Articles your news server doesn’t have will count as missing. Its settings and
-              password are forgotten.
+              {t(
+                'Articles your news server doesn’t have will count as missing. Its settings and password are forgotten.'
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {error && (
             <p role="alert" className="text-[13px] text-destructive">
-              {error}
+              {tr(error)}
             </p>
           )}
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={busy}>{t('Cancel')}</AlertDialogCancel>
             <AlertDialogAction
               disabled={busy}
               onClick={(event) => {
@@ -725,7 +755,7 @@ function UsenetPage({
                 void removeBackup()
               }}
             >
-              Remove
+              {t('Remove')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -740,18 +770,19 @@ function ServerRows({
 }: {
   server: Omit<UsenetServer, 'enabled' | 'backup'>
 }): React.JSX.Element {
+  const t = useTranslation()
   const rows: [string, string][] = [
-    ['Server', `${server.host}:${server.port}`],
-    ['SSL', server.tls ? 'On' : 'Off'],
-    ['Username', server.username || 'None'],
-    ['Connections', String(server.connections)]
+    [t('Server'), `${server.host}:${server.port}`],
+    ['SSL', server.tls ? t('On') : t('Off')],
+    [t('Username'), server.username || t('None')],
+    [t('Connections'), String(server.connections)]
   ]
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">
       {rows.map(([label, value]) => (
         <div key={label} className="contents">
-          <dt className="text-[var(--text-secondary)]">{label}</dt>
-          <dd className="truncate font-mono">{value}</dd>
+          <dt className="text-[var(--text-secondary)]">{tr(label)}</dt>
+          <dd className="truncate font-mono">{tr(value)}</dd>
         </div>
       ))}
     </dl>
@@ -768,6 +799,7 @@ function UsageBar({
   limit: number
   period?: DataLimitPeriod
 }): React.JSX.Element {
+  useAppLanguage()
   const reached = used >= limit
   const color = reached ? 'var(--color-danger)' : 'var(--color-wifi)'
   return (
@@ -781,7 +813,9 @@ function UsageBar({
       <div
         className={`font-mono text-[11.5px] whitespace-nowrap ${reached ? 'text-[var(--color-danger)]' : 'text-muted-foreground'}`}
       >
-        {formatBytes(used)} of {formatBytes(limit)} {dataUsageLabel(period)}
+        {tr(formatBytes(used))}
+        {tr(' of ')}
+        {tr(formatBytes(limit))} {tr(dataUsageLabel(period))}
       </div>
     </div>
   )
@@ -821,6 +855,7 @@ export function LimitsDialog({
   page: string | null
   onPageChange: (page: string | null) => void
 }): React.JSX.Element {
+  const t = useTranslation()
   const contentRef = useRef<HTMLDivElement>(null)
   return (
     <Dialog open={open} disablePointerDismissal onOpenChange={onOpenChange}>
@@ -830,11 +865,11 @@ export function LimitsDialog({
           showSchedule
             ? () => {
                 contentRef.current
-                  ?.querySelector<HTMLElement>('[aria-label="Download schedule"]')
+                  ?.querySelector<HTMLElement>(`[aria-label="${t('Download schedule')}"]`)
                   ?.scrollIntoView({ block: 'start' })
                 return (
                   contentRef.current?.querySelector<HTMLElement>(
-                    '[aria-label="Enable download schedule"]'
+                    `[aria-label="${t('Enable download schedule')}"]`
                   ) ?? false
                 )
               }
@@ -850,6 +885,37 @@ export function LimitsDialog({
   )
 }
 
+function LanguagePage({
+  value,
+  onChange
+}: {
+  value: AppLanguage
+  onChange: (language: AppLanguage) => void
+}): React.JSX.Element {
+  const t = useTranslation()
+  return (
+    <section className="grid gap-3">
+      <h2 className="font-semibold">{t('Language')}</h2>
+      <p className={hintClass}>{t('Choose the language used in FDm.')}</p>
+      <label className="grid max-w-xs gap-2 text-[13px]">
+        {t('Display language')}
+        <select
+          value={value}
+          onChange={(event) => onChange(event.target.value as AppLanguage)}
+          className="h-9 rounded-md border border-input bg-background px-3 text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          {LANGUAGES.map((language) => (
+            <option key={language.value} value={language.value}>
+              {language.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className={hintClass}>{t('The language changes when you save.')}</p>
+    </section>
+  )
+}
+
 function LimitsEditor({
   page,
   onPageChange,
@@ -859,6 +925,7 @@ function LimitsEditor({
   onPageChange: (page: string | null) => void
   onClose: () => void
 }): React.JSX.Element {
+  const t = useTranslation()
   const formatSpeedLimit = useFormatSpeedLimit()
   const interfaces = useAppStore((store) => store.interfaces)
   const [draft, setDraft] = useState<Draft>(() => {
@@ -869,7 +936,8 @@ function LimitsEditor({
       downloadsAtOnce,
       networkPreferences,
       downloadSchedule,
-      defaultDestinationDir
+      defaultDestinationDir,
+      language
     } = useAppStore.getState()
     return {
       speedLimit,
@@ -878,7 +946,8 @@ function LimitsEditor({
       downloadsAtOnce,
       networkPreferences,
       downloadSchedule,
-      defaultDestinationDir
+      defaultDestinationDir,
+      language
     }
   })
   const change = (patch: Partial<Draft>): void =>
@@ -910,6 +979,7 @@ function LimitsEditor({
     setError(null)
     const store = useAppStore.getState()
     const patch: AppSettings = {}
+    if (draft.language !== store.language) patch.language = draft.language
     if (draft.speedLimit !== store.speedLimit) patch.speedLimit = draft.speedLimit
     if (draft.slowMode !== store.slowMode) patch.slowMode = draft.slowMode
     if (draft.slowModeSpeed !== store.slowModeSpeed) patch.slowModeSpeed = draft.slowModeSpeed
@@ -963,7 +1033,7 @@ function LimitsEditor({
       type="button"
       aria-current={page === key ? 'page' : undefined}
       onClick={() => onPageChange(key)}
-      className="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-primary/10"
+      className="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-start outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-primary/10"
     >
       <span className="mt-1.5 size-2 shrink-0 rounded-full" style={{ background: dot }} />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -974,7 +1044,7 @@ function LimitsEditor({
             key={line}
             className={`truncate font-mono text-[11px] ${warn ? 'text-[var(--color-danger)]' : 'text-muted-foreground'}`}
           >
-            {line}
+            {tr(line)}
           </span>
         ))}
       </span>
@@ -984,17 +1054,17 @@ function LimitsEditor({
   return (
     <>
       <div className="flex items-center border-b-[0.5px] border-border px-4 py-3">
-        <DialogTitle className="text-[16px] font-semibold">Settings</DialogTitle>
+        <DialogTitle className="text-[16px] font-semibold">{t('Settings')}</DialogTitle>
       </div>
       <div className="flex min-h-0 flex-1">
-        <nav className="flex w-[190px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r-[0.5px] border-border p-2">
-          <div className={navLabelClass}>General</div>
-          {navItem(null, 'var(--text-secondary)', 'All downloads', [
+        <nav className="flex w-[190px] shrink-0 flex-col gap-0.5 overflow-y-auto border-e-[0.5px] border-border p-2">
+          <div className={navLabelClass}>{t('General')}</div>
+          {navItem(null, 'var(--text-secondary)', t('All downloads'), [
             slowMode
-              ? 'Slow mode on'
+              ? t('Slow mode on')
               : speedLimit
                 ? `Limit ${formatSpeedLimit(speedLimit)}`
-                : 'No limit',
+                : t('No limit'),
             ...(draft.downloadSchedule?.enabled
               ? [
                   `${scheduleTime(draft.downloadSchedule.startMinute)}–${scheduleTime(draft.downloadSchedule.endMinute)}`
@@ -1008,10 +1078,11 @@ function LimitsEditor({
             // Still loading: no line rather than a guess.
             usenet === undefined
               ? []
-              : [usenet === null ? 'No server' : shownUsenetEnabled ? 'On' : 'Off']
+              : [usenet === null ? t('No server') : shownUsenetEnabled ? t('On') : t('Off')]
           )}
-          {navItem('privacy', 'var(--text-secondary)', 'Privacy', [])}
-          <div className={navLabelClass}>Networks</div>
+          {navItem('privacy', 'var(--text-secondary)', t('Privacy'), [])}
+          {navItem('language', 'var(--text-secondary)', t('Language'), [])}
+          <div className={navLabelClass}>{t('Networks')}</div>
           {interfaces.map((iface) => {
             const visual = networkVisual(iface.id, iface.kind, iface.displayName)
             const detail = describeLimits(
@@ -1023,13 +1094,15 @@ function LimitsEditor({
               iface.id,
               visual.solid,
               visual.name,
-              detail,
+              detail.map(t),
               detail[0] === 'Data limit reached'
             )
           })}
         </nav>
         <fieldset disabled={saving} className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 py-3">
-          {page === 'privacy' ? (
+          {page === 'language' ? (
+            <LanguagePage value={draft.language} onChange={(language) => change({ language })} />
+          ) : page === 'privacy' ? (
             <PrivacyPage />
           ) : page === USENET_PAGE ? (
             <UsenetPage
@@ -1057,17 +1130,17 @@ function LimitsEditor({
         <div className="px-4 pb-2">
           <Alert variant="destructive">
             <AlertDescription>
-              {error ?? 'Check schedule times, repeat days and end date.'}
+              {tr(error ?? t('Check schedule times, repeat days and end date.'))}
             </AlertDescription>
           </Alert>
         </div>
       )}
       <div className="flex items-center justify-end gap-2 border-t-[0.5px] border-border px-4 py-2">
         <Button type="button" variant="secondary" onClick={onClose} disabled={saving}>
-          Cancel
+          {t('Cancel')}
         </Button>
         <Button type="button" disabled={!valid || saving} onClick={() => void save()}>
-          {saving ? 'Saving…' : 'Save'}
+          {tr(saving ? t('Saving…') : t('Save'))}
         </Button>
       </div>
     </>

@@ -1,3 +1,5 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
+import { useTranslation } from '../i18n'
 import type { DownloadState, FinishedDownload } from '@shared/types'
 import { ChevronRight, Plus, Search, Send, X } from 'lucide-react'
 import { cn } from 'cn'
@@ -85,14 +87,15 @@ function summaryOf(downloads: DownloadState[]): string {
     [count('error'), 'need attention']
   ]
     .filter(([n]) => (n as number) > 0)
-    .map(([n, label]) => `${n} ${label}`)
-  return parts.length > 0 ? parts.join(' · ') : 'all done'
+    .map(([n, label]) => tr(`${n} ${label}`))
+  return parts.length > 0 ? parts.join(' · ') : tr('all done')
 }
 
 const groupLabelClass =
   'font-mono text-[10.5px] leading-none font-medium tracking-[0.18em] text-muted-foreground uppercase'
 
 export function DownloadsScreen(): React.JSX.Element {
+  const t = useTranslation()
   const downloadsById = useAppStore((store) => store.downloads)
   const history = useAppStore((store) => store.history)
   const setView = useAppStore((store) => store.setView)
@@ -230,7 +233,7 @@ export function DownloadsScreen(): React.JSX.Element {
           {/* One group already says it in its header. */}
           {allGroups.length > 1 && (
             <div className="hidden font-mono text-[11.5px] leading-none whitespace-nowrap text-muted-foreground lg:block">
-              {summaryOf(downloads)}
+              {tr(summaryOf(downloads))}
             </div>
           )}
           <div className="flex-1" />
@@ -254,9 +257,9 @@ export function DownloadsScreen(): React.JSX.Element {
                     }
                   }
                 }}
-                placeholder="Search downloads"
+                placeholder={t('Search downloads')}
                 className="h-7 text-xs placeholder:text-muted-foreground"
-                aria-label="Search downloads"
+                aria-label={t('Search downloads')}
               />
               <InputGroupAddon align="inline-end">
                 {searchQuery ? (
@@ -266,13 +269,13 @@ export function DownloadsScreen(): React.JSX.Element {
                       setSearchQuery('')
                       searchInputRef.current?.focus()
                     }}
-                    aria-label="Clear search"
+                    aria-label={t('Clear search')}
                   >
                     <X className="size-3" />
                   </InputGroupButton>
                 ) : (
                   <kbd className="hidden font-mono text-[10px] text-muted-foreground select-none sm:inline-block">
-                    {isMac ? '⌘F' : 'Ctrl+F'}
+                    {tr(isMac ? '⌘F' : 'Ctrl+F')}
                   </kbd>
                 )}
               </InputGroupAddon>
@@ -291,25 +294,25 @@ export function DownloadsScreen(): React.JSX.Element {
                   type="button"
                   variant="secondary"
                   onClick={() => openTelegram()}
-                  aria-label="Telegram"
+                  aria-label={tr('Telegram')}
                   className="px-2.5"
                 >
                   <Send className="size-3.5" />
-                  <span className="hidden lg:inline">Telegram</span>
+                  <span className="hidden lg:inline">{tr('Telegram')}</span>
                 </Button>
               }
             />
-            <TooltipContent>Telegram Saved Messages</TooltipContent>
+            <TooltipContent>{tr('Telegram Saved Messages')}</TooltipContent>
           </Tooltip>
           <Button type="button" onClick={() => openNewDownload()}>
             <Plus data-icon="inline-start" />
-            New download
+            {t('New download')}
           </Button>
         </div>
       ) : (
         <div
           role="toolbar"
-          aria-label="Selected downloads"
+          aria-label={tr('Selected downloads')}
           aria-busy={busy}
           className="flex h-12 shrink-0 items-center gap-3 border-b-[0.5px] border-border bg-card px-5"
         >
@@ -320,7 +323,7 @@ export function DownloadsScreen(): React.JSX.Element {
                   type="button"
                   size="icon-sm"
                   variant="ghost"
-                  aria-label="Deselect all"
+                  aria-label={tr('Deselect all')}
                   disabled={busy}
                   onClick={() => setSelected(new Set())}
                 >
@@ -328,10 +331,11 @@ export function DownloadsScreen(): React.JSX.Element {
                 </Button>
               }
             />
-            <TooltipContent>Deselect all</TooltipContent>
+            <TooltipContent>{tr('Deselect all')}</TooltipContent>
           </Tooltip>
           <span className="shrink-0 whitespace-nowrap text-[13px] font-semibold">
-            {chosen.length} selected
+            {chosen.length}
+            {tr(' selected')}
           </span>
           <Button
             type="button"
@@ -340,7 +344,7 @@ export function DownloadsScreen(): React.JSX.Element {
             disabled={busy || chosen.length === items.length}
             onClick={() => setSelected(new Set(items.map((item) => item.id)))}
           >
-            Select all
+            {tr('Select all')}
           </Button>
           <div className="flex-1" />
           <div className="flex min-w-0 items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -353,7 +357,7 @@ export function DownloadsScreen(): React.JSX.Element {
                 disabled={busy}
                 onClick={() => void perform(id, targets)}
               >
-                {toolbarLabel(id, targets.length)}
+                {tr(toolbarLabel(id, targets.length))}
               </Button>
             ))}
             <MoreActionsMenu groups={moreActions} disabled={busy} />
@@ -368,10 +372,10 @@ export function DownloadsScreen(): React.JSX.Element {
             <div role="status" className="flex flex-col items-center gap-2 px-5 py-16 text-center">
               <Search className="size-8 stroke-[1.5] text-muted-foreground opacity-40" />
               <p className="text-[16px] font-semibold">
-                No downloads matching &ldquo;{searchQuery.trim()}&rdquo;
+                {tr(`No downloads matching “${searchQuery.trim()}”`)}
               </p>
               <Button type="button" variant="secondary" onClick={() => setSearchQuery('')}>
-                Clear search
+                {t('Clear search')}
               </Button>
             </div>
           ) : filter === 'all' ? (
@@ -379,14 +383,16 @@ export function DownloadsScreen(): React.JSX.Element {
           ) : (
             <div role="status" className="flex flex-col items-center gap-2 px-5 py-16 text-center">
               <p className="text-[16px] font-semibold">
-                {filter === 'progress'
-                  ? 'No downloads in progress'
-                  : filter === 'finished'
-                    ? 'No finished downloads'
-                    : 'No downloads need attention'}
+                {tr(
+                  filter === 'progress'
+                    ? 'No downloads in progress'
+                    : filter === 'finished'
+                      ? 'No finished downloads'
+                      : 'No downloads need attention'
+                )}
               </p>
               <Button type="button" variant="secondary" onClick={() => setFilter('all')}>
-                Show all downloads
+                {tr('Show all downloads')}
               </Button>
             </div>
           ))}
@@ -395,21 +401,21 @@ export function DownloadsScreen(): React.JSX.Element {
           const all = ids.every((id) => selected.has(id))
           const some = !all && ids.some((id) => selected.has(id))
           return (
-            <section key={group.label} aria-label={group.label}>
+            <section key={group.label} aria-label={t(group.label)}>
               <div className="flex items-center gap-3 border-b-[0.5px] border-border pt-5 pb-3">
                 <Checkbox
-                  aria-label={
+                  aria-label={tr(
                     group.label === 'Needs attention'
                       ? 'Select all downloads needing attention'
                       : `Select all ${group.label.toLowerCase()} downloads`
-                  }
+                  )}
                   checked={all}
                   indeterminate={some}
                   onCheckedChange={(on) => toggle(ids, on)}
                 />
                 <h2 className={groupLabelClass}>
-                  {group.label}
-                  <span className="ml-2.5 tracking-normal">{group.items.length}</span>
+                  {t(group.label)}
+                  <span className="ms-2.5 tracking-normal">{group.items.length}</span>
                 </h2>
                 <div className="flex-1" />
                 {group.label === 'Finished' && history.length > 0 && !isSearching && (
@@ -418,7 +424,7 @@ export function DownloadsScreen(): React.JSX.Element {
                     className="text-[12.5px] text-[var(--text-secondary)] hover:text-foreground"
                     onClick={askClearFinished}
                   >
-                    Clear finished list
+                    {tr('Clear finished list')}
                   </button>
                 )}
               </div>
@@ -451,6 +457,7 @@ const NEW_SHORTCUT = window.plexo.platform === 'darwin' ? '⌘N' : 'Ctrl+N'
 
 /** Nothing listed yet: how to start one — or, with no network connected, how to get one. */
 function EmptyState(): React.JSX.Element {
+  const t = useTranslation()
   const noNetworks = useAppStore(
     (store) => store.interfacesStatus === 'ready' && store.interfaces.length === 0
   )
@@ -463,39 +470,46 @@ function EmptyState(): React.JSX.Element {
       <img src={appIcon} alt="" width={80} height={80} draggable={false} />
       {noNetworks ? (
         <>
-          <div className="font-sans text-[16px] leading-[1.2] font-bold">No networks connected</div>
+          <div className="font-sans text-[16px] leading-[1.2] font-bold">
+            {tr('No networks connected')}
+          </div>
           <div className="max-w-[380px] text-[12.5px] leading-[1.6] text-[var(--text-secondary)]">
-            FDm needs at least one active network. Join a Wi-Fi network, plug in Ethernet, or
-            connect your phone using USB tethering.
+            {tr(
+              'FDm needs at least one active network. Join a Wi-Fi network, plug in Ethernet, or connect your phone using USB tethering.'
+            )}
           </div>
           <div className="mt-1 flex gap-2">
             <Button type="button" variant="secondary" onClick={() => loadInterfaces()}>
-              Scan again
+              {tr('Scan again')}
             </Button>
             <Button
               type="button"
               variant="secondary"
               onClick={() => window.plexo.openNetworkSettings()}
             >
-              Network settings
+              {tr('Network settings')}
             </Button>
           </div>
         </>
       ) : (
         <>
-          <div className="font-sans text-[16px] leading-[1.2] font-bold">No downloads yet</div>
+          <div className="font-sans text-[16px] leading-[1.2] font-bold">
+            {t('No downloads yet')}
+          </div>
           <div className="max-w-[380px] text-[12.5px] leading-[1.6] text-[var(--text-secondary)]">
-            Paste a link ({PASTE_SHORTCUT}) or drop a .torrent or .nzb anywhere in this window.
+            {tr('Paste a link (')}
+            {tr(PASTE_SHORTCUT)}
+            {tr(') or drop a .torrent or .nzb anywhere in this window.')}
           </div>
           <div className="mt-1 flex gap-2">
             <Button type="button" variant="secondary" onClick={() => openTelegram()}>
               <Send data-icon="inline-start" />
-              Telegram
+              {tr('Telegram')}
             </Button>
             <Button type="button" onClick={() => openNewDownload()}>
               <Plus data-icon="inline-start" />
-              New download
-              <span className="ml-1 font-mono text-[11px] opacity-70">{NEW_SHORTCUT}</span>
+              {t('New download')}
+              <span className="ms-1 font-mono text-[11px] opacity-70">{tr(NEW_SHORTCUT)}</span>
             </Button>
           </div>
         </>
@@ -540,6 +554,7 @@ const DownloadRow = memo(function DownloadRow({
 }): React.JSX.Element {
   const formatSpeed = useFormatSpeed()
   const schedule = useAppStore((store) => store.downloadSchedule)
+  useAppLanguage()
   const [working, setWorking] = useState(false)
   const finished = isFinished(item) || item.status === 'completed'
   const badge = isFolder(item) ? 'DIR' : fileExtensionBadge(item.fileName)
@@ -554,7 +569,7 @@ const DownloadRow = memo(function DownloadRow({
       // A torrent's badge already says where it came from.
       item.kind === 'http' && sourceOf(item.url),
       isFinished(item) && item.missing
-        ? 'moved or deleted'
+        ? tr('moved or deleted')
         : formatWhen(item.completedAt ?? now, now)
     ]
       .filter(Boolean)
@@ -563,7 +578,7 @@ const DownloadRow = memo(function DownloadRow({
     const download = item
     const sizes =
       wanted > 0
-        ? `${formatBytes(download.bytesDownloaded)} of ${formatBytes(wanted)}`
+        ? tr(`${formatBytes(download.bytesDownloaded)} of ${formatBytes(wanted)}`)
         : formatBytes(download.bytesDownloaded)
     switch (download.status) {
       case 'downloading':
@@ -576,10 +591,11 @@ const DownloadRow = memo(function DownloadRow({
           .join(' · ')
         break
       case 'queued':
-        detail = `${schedule?.enabled && !scheduleWindow(schedule, now).allowed ? (scheduleMessage(schedule, now) ?? 'Waiting for a turn') : 'Waiting for a turn'} · ${sizes}`
+        detail = `${schedule?.enabled && !scheduleWindow(schedule, now).allowed ? (scheduleMessage(schedule, now) ?? tr('Waiting for a turn')) : tr('Waiting for a turn')} · ${sizes}`
         break
       case 'paused':
-        detail = wanted > 0 ? `Paused at ${percent}% · ${sizes}` : `Paused · ${sizes}`
+        detail =
+          wanted > 0 ? `${tr(`Paused at ${percent}%`)} · ${sizes}` : `${tr('Paused')} · ${sizes}`
         break
       default:
         detail = describeError(download.error ?? 'Something went wrong')
@@ -651,17 +667,17 @@ const DownloadRow = memo(function DownloadRow({
       )}
     >
       <Checkbox
-        aria-label={`Select ${item.fileName}`}
+        aria-label={tr(`Select ${item.fileName}`)}
         checked={selected}
         onCheckedChange={(on) => onSelect(item.id, on)}
       />
       <button
         type="button"
         onClick={() => onOpen(item.id)}
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-w-0 flex-1 items-center gap-3 rounded-md text-start outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border-[0.5px] border-border bg-card font-mono text-[10px] font-semibold text-muted-foreground">
-          {badge}
+          {tr(badge)}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex min-w-0 items-center gap-2">
@@ -671,14 +687,14 @@ const DownloadRow = memo(function DownloadRow({
             {item.kind === 'torrent' && <TorrentBadge />}
             {item.kind === 'nzb' && <UsenetBadge />}
             {(dots || speed) && (
-              <div className="ml-auto flex shrink-0 items-center gap-2.5 pl-2">
+              <div className="ms-auto flex shrink-0 items-center gap-2.5 ps-2">
                 {dots && (
                   <Tooltip>
                     <TooltipTrigger
                       render={
                         <span
                           role="img"
-                          aria-label={dots.map((dot) => `${dot.name} ${dot.state}`).join(', ')}
+                          aria-label={dots.map((dot) => `${dot.name} ${tr(dot.state)}`).join(', ')}
                           className="flex items-center gap-1 rounded-full border border-border px-1.5 py-1"
                         >
                           {dots.map((dot) => (
@@ -706,8 +722,8 @@ const DownloadRow = memo(function DownloadRow({
                               style={dot.on ? { background: dot.color } : undefined}
                             />
                             <span>{dot.name}</span>
-                            <span className="pl-3 text-right font-mono tabular-nums opacity-80">
-                              {dot.state}
+                            <span className="ps-3 text-end font-mono tabular-nums opacity-80">
+                              {tr(dot.state)}
                             </span>
                           </Fragment>
                         ))}
@@ -716,7 +732,9 @@ const DownloadRow = memo(function DownloadRow({
                   </Tooltip>
                 )}
                 {speed && (
-                  <span className="font-mono text-[12.5px] font-medium tabular-nums">{speed}</span>
+                  <span className="font-mono text-[12.5px] font-medium tabular-nums">
+                    {tr(speed)}
+                  </span>
                 )}
               </div>
             )}
@@ -753,7 +771,7 @@ const DownloadRow = memo(function DownloadRow({
                 type="button"
                 size="icon-sm"
                 variant="ghost"
-                aria-label={`${action.label} ${item.fileName}`}
+                aria-label={`${tr(action.label)} ${item.fileName}`}
                 aria-busy={working}
                 disabled={working}
                 onClick={() => {
@@ -767,13 +785,13 @@ const DownloadRow = memo(function DownloadRow({
             }
           />
           <TooltipContent>
-            {working && action.working ? action.working : action.label}
+            {tr(working && action.working ? action.working : action.label)}
           </TooltipContent>
         </Tooltip>
       )}
       <button
         type="button"
-        aria-label={`Open ${item.fileName}`}
+        aria-label={tr(`Open ${item.fileName}`)}
         onClick={() => onOpen(item.id)}
         className="rounded-md p-1 text-muted-foreground transition-colors group-hover/download-row:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
       >

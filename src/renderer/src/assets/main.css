@@ -21,6 +21,93 @@
   --radius: 8px;
 }
 
+/* These scripts need connected glyphs and fonts with room for vowel marks. The bundled
+   Latin monospace face and letter spacing otherwise separate Arabic letters. */
+html:is(:lang(ar), :lang(fa), :lang(ur), :lang(he)) {
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+}
+html:is(:lang(ar), :lang(fa), :lang(ur), :lang(he)) :is(.font-sans, .font-mono) {
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  letter-spacing: normal;
+}
+html:is(
+  :lang(hi),
+  :lang(ne),
+  :lang(bn),
+  :lang(gu),
+  :lang(mr),
+  :lang(pa),
+  :lang(kn),
+  :lang(ml),
+  :lang(ta),
+  :lang(te),
+  :lang(si),
+  :lang(km),
+  :lang(my),
+  :lang(th)
+) {
+  font-family: 'Nirmala UI', Mangal, sans-serif;
+}
+html:is(
+    :lang(hi),
+    :lang(ne),
+    :lang(bn),
+    :lang(gu),
+    :lang(mr),
+    :lang(pa),
+    :lang(kn),
+    :lang(ml),
+    :lang(ta),
+    :lang(te),
+    :lang(si),
+    :lang(km),
+    :lang(my),
+    :lang(th)
+  )
+  :is(.font-sans, .font-mono) {
+  font-family: 'Nirmala UI', Mangal, sans-serif;
+  letter-spacing: normal;
+}
+html:lang(ja) :is(.font-sans, .font-mono) {
+  font-family: 'Yu Gothic UI', Meiryo, sans-serif;
+  letter-spacing: normal;
+}
+html:lang(my) :is(.font-sans, .font-mono) {
+  font-family: 'Myanmar Text', 'Noto Sans Myanmar', sans-serif;
+  letter-spacing: normal;
+}
+html:lang(th) :is(.font-sans, .font-mono) {
+  font-family: 'Leelawadee UI', 'Noto Sans Thai', sans-serif;
+  letter-spacing: normal;
+}
+html:lang(ko) :is(.font-sans, .font-mono) {
+  font-family: 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+  letter-spacing: normal;
+}
+html:is(
+    :lang(ar),
+    :lang(fa),
+    :lang(ur),
+    :lang(he),
+    :lang(hi),
+    :lang(ne),
+    :lang(bn),
+    :lang(gu),
+    :lang(mr),
+    :lang(pa),
+    :lang(kn),
+    :lang(ml),
+    :lang(ta),
+    :lang(te),
+    :lang(si),
+    :lang(km),
+    :lang(my),
+    :lang(th)
+  )
+  [class*='leading-none'] {
+  line-height: 1.5;
+}
+
 @theme inline {
   --font-sans: 'Manrope', -apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, sans-serif;
   --font-mono: 'Roboto Mono', 'SF Mono', ui-monospace, Menlo, monospace;

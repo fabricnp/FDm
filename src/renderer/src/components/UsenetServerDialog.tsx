@@ -1,3 +1,5 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
+import { useTranslation } from '../i18n'
 import type { UsenetServer, UsenetServerInput } from '@shared/types'
 import { AlertTriangle, Check, Server } from 'lucide-react'
 import { useId, useState } from 'react'
@@ -54,6 +56,7 @@ export function UsenetServerDialog({
 /** An NZB download's news server, by name, opening its settings: where a wrong password is put
  * right without an NZB to hand. */
 export function UsenetServerButton({ host }: { host: string }): React.JSX.Element {
+  useAppLanguage()
   const [server, setServer] = useState<UsenetServer | null>(null)
   const [open, setOpen] = useState(false)
   return (
@@ -62,7 +65,7 @@ export function UsenetServerButton({ host }: { host: string }): React.JSX.Elemen
         type="button"
         variant="outline"
         size="xs"
-        aria-label={`Usenet server ${host}: change settings`}
+        aria-label={tr(`Usenet server ${host}: change settings`)}
         onClick={() => {
           void window.plexo
             .usenetServer()
@@ -91,6 +94,7 @@ function UsenetServerForm({
   onCancel: () => void
   onSaved: (server: UsenetServer) => void
 }): React.JSX.Element {
+  const t = useTranslation()
   const id = useId()
   const [host, setHost] = useState(server?.host ?? '')
   const [tls, setTls] = useState(server?.tls ?? true)
@@ -129,7 +133,7 @@ function UsenetServerForm({
     setResult(null)
     try {
       await window.plexo.testUsenetServer(input(), backup)
-      setResult({ ok: true, text: 'Connected and signed in.' })
+      setResult({ ok: true, text: t('Connected and signed in.') })
     } catch (error) {
       setResult({ ok: false, text: describeError(error) })
     } finally {
@@ -164,33 +168,37 @@ function UsenetServerForm({
     >
       <div className="border-b-[0.5px] border-border px-5 py-4">
         <DialogTitle className="text-[16px] font-semibold">
-          {backup ? 'Backup server' : 'Usenet server'}
+          {tr(backup ? t('Backup server') : t('Usenet server'))}
         </DialogTitle>
         <p className={`${hintClass} mt-1.5`}>
-          {backup
-            ? 'Where articles your news server doesn’t have are fetched from, as your other Usenet provider gives it.'
-            : 'The news server your NZB downloads come from, as your Usenet provider gives it.'}
+          {tr(
+            backup
+              ? t(
+                  'Where articles your news server doesn’t have are fetched from, as your other Usenet provider gives it.'
+                )
+              : t('The news server your NZB downloads come from, as your Usenet provider gives it.')
+          )}
         </p>
       </div>
 
       <div className="flex flex-col gap-3 px-5 py-4">
         <div className="flex items-center gap-3">
           <label htmlFor={`${id}-host`} className={labelClass}>
-            Server
+            {t('Server')}
           </label>
           <Input
             id={`${id}-host`}
             autoFocus
             value={host}
             onChange={(event) => setHost(event.target.value)}
-            placeholder="news.example.com"
+            placeholder={tr('news.example.com')}
             spellCheck={false}
             className="font-mono"
           />
         </div>
         <div className="flex items-center gap-3">
           <label htmlFor={`${id}-port`} className={labelClass}>
-            Port
+            {t('Port')}
           </label>
           <Input
             id={`${id}-port`}
@@ -199,8 +207,8 @@ function UsenetServerForm({
             onChange={(event) => setPort(event.target.value.replace(/\D/g, ''))}
             className="w-24 font-mono"
           />
-          <label className="ml-auto flex items-center gap-2 text-[13px]">
-            SSL
+          <label className="ms-auto flex items-center gap-2 text-[13px]">
+            {tr('SSL')}
             <Switch
               checked={tls}
               onCheckedChange={(on) => {
@@ -211,10 +219,10 @@ function UsenetServerForm({
             />
           </label>
         </div>
-        {!tls && <p className={hintClass}>Without SSL your password is sent unencrypted.</p>}
+        {!tls && <p className={hintClass}>{t('Without SSL your password is sent unencrypted.')}</p>}
         <div className="flex items-center gap-3">
           <label htmlFor={`${id}-username`} className={labelClass}>
-            Username
+            {t('Username')}
           </label>
           <Input
             id={`${id}-username`}
@@ -226,30 +234,32 @@ function UsenetServerForm({
         </div>
         <div className="flex items-center gap-3">
           <label htmlFor={`${id}-password`} className={labelClass}>
-            Password
+            {t('Password')}
           </label>
           <Input
             id={`${id}-password`}
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            placeholder={keepsPassword ? 'Saved' : ''}
+            placeholder={tr(keepsPassword ? 'Saved' : '')}
             autoComplete="off"
           />
         </div>
         {server?.hasPassword && !keepsPassword && password === '' && (
           <p className={hintClass}>
-            Enter the password: the saved one only goes to the server and username it was saved for.
+            {t(
+              'Enter the password: the saved one only goes to the server and username it was saved for.'
+            )}
           </p>
         )}
         {server?.passwordUnread && keepsPassword && password === '' && (
           <p className={hintClass}>
-            Saved, but this computer’s keychain can’t open it: enter it again.
+            {t('Saved, but this computer’s keychain can’t open it: enter it again.')}
           </p>
         )}
         <div className="flex items-center gap-3">
           <label htmlFor={`${id}-connections`} className={labelClass}>
-            Connections
+            {t('Connections')}
           </label>
           <Input
             id={`${id}-connections`}
@@ -259,13 +269,14 @@ function UsenetServerForm({
             className="w-24 font-mono"
           />
           <span className={hintClass}>
-            What your account allows, shared by every network a download uses.
+            {t('What your account allows, shared by every network a download uses.')}
           </span>
         </div>
         {server?.passwordInMemory && (
           <p className={hintClass}>
-            This computer has no keychain FDm can use, so your password is kept only until FDm
-            quits.
+            {t(
+              'This computer has no keychain FDm can use, so your password is kept only until FDm quits.'
+            )}
           </p>
         )}
       </div>
@@ -281,8 +292,8 @@ function UsenetServerForm({
             ) : (
               <AlertTriangle aria-hidden className="size-3.5 shrink-0" />
             ))}
-          <span className="truncate" title={result?.text}>
-            {result?.text}
+          <span className="truncate" title={tr(result?.text)}>
+            {tr(result?.text)}
           </span>
         </div>
         <Button
@@ -291,13 +302,13 @@ function UsenetServerForm({
           disabled={!valid || busy !== null}
           onClick={() => void test()}
         >
-          {busy === 'test' ? 'Testing' : 'Test'}
+          {tr(busy === 'test' ? 'Testing' : 'Test')}
         </Button>
         <Button type="button" variant="secondary" onClick={onCancel}>
-          Cancel
+          {t('Cancel')}
         </Button>
         <Button type="submit" disabled={!valid || busy !== null}>
-          Save
+          {t('Save')}
         </Button>
       </div>
     </form>

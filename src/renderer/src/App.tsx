@@ -20,6 +20,9 @@ import { DownloadingScreen } from './screens/DownloadingScreen'
 import { DownloadsScreen } from './screens/DownloadsScreen'
 import { ErrorScreen } from './screens/ErrorScreen'
 import { useAppStore } from './store/useAppStore'
+import { useEffect } from 'react'
+import { DirectionProvider } from '@base-ui/react/direction-provider'
+import { languageDirection } from '@shared/i18n'
 
 function assertNever(status: never): never {
   throw new Error(`Unhandled download status: ${String(status)}`)
@@ -92,23 +95,31 @@ function AppDialogs(): React.JSX.Element {
 }
 
 function App(): React.JSX.Element {
+  const language = useAppStore((store) => store.language)
+  const direction = languageDirection(language)
+  useEffect(() => {
+    document.documentElement.lang = language === 'zh' ? 'zh-CN' : language
+    document.documentElement.dir = direction
+  }, [language, direction])
   useDownloadEvents()
   useNetworkEvents()
   const needsWelcome = useAppStore((store) => store.v1ErrorReporting === undefined)
 
   return (
-    <TooltipProvider>
-      <DownloadActionsProvider>
-        <div className="flex h-full flex-col">
-          <TitleBar />
-          <div className="min-h-0 flex-1">
-            <CurrentScreen />
+    <DirectionProvider direction={direction}>
+      <TooltipProvider>
+        <DownloadActionsProvider>
+          <div className="flex h-full flex-col">
+            <TitleBar />
+            <div className="min-h-0 flex-1">
+              <CurrentScreen />
+            </div>
+            <StatusBar />
+            {needsWelcome ? <WelcomeDialog /> : <AppDialogs />}
           </div>
-          <StatusBar />
-          {needsWelcome ? <WelcomeDialog /> : <AppDialogs />}
-        </div>
-      </DownloadActionsProvider>
-    </TooltipProvider>
+        </DownloadActionsProvider>
+      </TooltipProvider>
+    </DirectionProvider>
   )
 }
 

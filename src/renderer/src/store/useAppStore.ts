@@ -3,6 +3,7 @@ import { carryOverDevicePreferences } from '@shared/networkPreferences'
 import { sameProxyEndpoint } from '@shared/proxy'
 import type {
   AppSettings,
+  AppLanguage,
   DownloadSchedule,
   DownloadState,
   DownloadUpdate,
@@ -25,6 +26,7 @@ type LoadStatus = 'idle' | 'loading' | 'ready' | 'error'
 export type View = { name: 'list' } | { name: 'download'; id: string }
 
 interface AppStore {
+  language: AppLanguage
   v1ErrorReporting?: boolean
   interfaces: NetworkInterfaceInfo[]
   interfacesStatus: LoadStatus
@@ -138,6 +140,7 @@ function withoutPassword({ password, ...proxy }: ProxyConfig, had: boolean): Pro
 const letGo = new Set<string>()
 
 export const useAppStore = create<AppStore>((set, get) => ({
+  language: initial.language ?? 'en',
   v1ErrorReporting: initial.v1ErrorReporting,
   interfaces: [],
   interfacesStatus: 'idle',

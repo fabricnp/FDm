@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import type { ProbeResult, UsenetServer, YoutubeFormat } from '@shared/types'
 import { youtubeFileName, youtubeVideoUrl } from '@shared/youtube'
 import { cn } from 'cn'
@@ -60,17 +61,21 @@ function NetworkListNotice({
 }): React.JSX.Element {
   if (status === 'idle' || status === 'loading') {
     return (
-      <span className="font-mono text-[12px] text-muted-foreground">Looking for networks…</span>
+      <span className="font-mono text-[12px] text-muted-foreground">
+        {tr('Looking for networks…')}
+      </span>
     )
   }
   const detail = error ? describeError(error) : ''
   return (
     <span className="flex flex-wrap items-center gap-2 text-[12.5px] leading-snug text-[var(--text-secondary)]">
-      {status === 'error'
-        ? `FDm couldn’t list this computer’s networks.${detail ? ` ${detail}` : ''}`
-        : 'No networks connected. Join a Wi-Fi network, plug in Ethernet, or connect your phone using USB tethering.'}
+      {tr(
+        status === 'error'
+          ? `FDm couldn’t list this computer’s networks.${detail ? ` ${detail}` : ''}`
+          : 'No networks connected. Join a Wi-Fi network, plug in Ethernet, or connect your phone using USB tethering.'
+      )}
       <Button type="button" variant="secondary" size="xs" onClick={onScan}>
-        Scan again
+        {tr('Scan again')}
       </Button>
     </span>
   )
@@ -99,6 +104,8 @@ export function NewDownloadDialog(): React.JSX.Element {
 }
 
 function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element {
+  useAppLanguage()
+  useAppLanguage()
   const { schedule, window: scheduleWindow } = useDownloadSchedule()
   const scheduledWait = schedule?.enabled && !scheduleWindow.allowed
   const interfaces = useAppStore((store) => store.interfaces)
@@ -453,32 +460,36 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
         void handleStart()
       }}
     >
-      <div className="flex items-center gap-2 border-b-[0.5px] border-border py-3 pr-3 pl-5">
-        <DialogTitle className="flex-1 py-1 text-[16px] font-semibold">New download</DialogTitle>
+      <div className="flex items-center gap-2 border-b-[0.5px] border-border py-3 pe-3 ps-5">
+        <DialogTitle className="flex-1 py-1 text-[16px] font-semibold">
+          {tr('New download')}
+        </DialogTitle>
         {shownLink && links.length > 1 && (
           <div className="flex items-center gap-1">
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Previous download"
+              aria-label={tr('Previous download')}
               disabled={position === 0}
               onClick={() => showLink(links[position - 1].id)}
             >
-              <ChevronLeft />
+              <ChevronLeft className="rtl:rotate-180" />
             </Button>
             <span className="min-w-12 text-center font-mono text-[11.5px] text-muted-foreground tabular-nums">
-              {position + 1} of {links.length}
+              {position + 1}
+              {tr(' of ')}
+              {links.length}
             </span>
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Next download"
+              aria-label={tr('Next download')}
               disabled={position === links.length - 1}
               onClick={() => showLink(links[position + 1].id)}
             >
-              <ChevronRight />
+              <ChevronRight className="rtl:rotate-180" />
             </Button>
           </div>
         )}
@@ -498,9 +509,10 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
               type="text"
               value={url}
               onChange={(event) => setUrl(event.target.value)}
-              placeholder="Paste a link: https:// or magnet:"
+              placeholder={tr('Paste a link: https:// or magnet:')}
               spellCheck={false}
-              aria-label="Link"
+              aria-label={tr('Link')}
+              dir="ltr"
               className="min-w-0 flex-1 border-none bg-transparent font-mono text-[13px] text-foreground outline-none"
             />
             {url && (
@@ -513,14 +525,14 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
                         setUrl('')
                         linkInput.current?.focus()
                       }}
-                      aria-label="Clear link"
+                      aria-label={tr('Clear link')}
                       className="flex size-5 shrink-0 cursor-default items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
                     >
                       <X aria-hidden className="size-3.5" />
                     </button>
                   }
                 />
-                <TooltipContent>Clear link</TooltipContent>
+                <TooltipContent>{tr('Clear link')}</TooltipContent>
               </Tooltip>
             )}
           </div>
@@ -529,11 +541,11 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
               render={
                 <Button type="button" variant="secondary" onClick={handleOpenFile} className="h-9">
                   <FolderOpen data-icon="inline-start" />
-                  Open file
+                  {tr('Open file')}
                 </Button>
               }
             />
-            <TooltipContent>Open a .torrent or .nzb file</TooltipContent>
+            <TooltipContent>{tr('Open a .torrent or .nzb file')}</TooltipContent>
           </Tooltip>
         </div>
 
@@ -544,20 +556,23 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
             ) : (
               <Globe aria-hidden className="size-3" />
             )}
-            {[
-              `From ${shownLink.from}`,
-              shownLink.signedInTo && `with your ${shownLink.signedInTo} sign-in`
-            ]
-              .filter(Boolean)
-              .join(' · ')}
+            {tr(
+              [
+                tr(`From ${shownLink.from}`),
+                shownLink.signedInTo && tr(`with your ${shownLink.signedInTo} sign-in`)
+              ]
+                .filter(Boolean)
+                .join(' · ')
+            )}
           </div>
         )}
 
         {shownLink?.resumes && (
           <div className="flex items-center gap-3 rounded-lg border-[0.5px] border-border bg-card px-3 py-2 text-[12.5px]">
             <span className="min-w-0 flex-1">
-              Same file as <span className="font-medium">{shownLink.resumes.fileName}</span>, which
-              failed. Resume that instead?
+              {tr('Same file as ')}
+              <span className="font-medium">{shownLink.resumes.fileName}</span>
+              {tr(', which failed. Resume that instead?')}
             </span>
             <Button
               type="button"
@@ -566,31 +581,35 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
               disabled={starting}
               onClick={() => void handleResume()}
             >
-              Resume it
+              {tr('Resume it')}
             </Button>
           </div>
         )}
 
         {probe.status === 'probing' && (
           <div className="font-mono text-[11.5px] text-muted-foreground">
-            {probe.noPeersYet
-              ? 'No peers found yet, still looking…'
-              : youtubeVideoUrl(url)
-                ? 'Fetching YouTube formats…'
-                : 'Checking the link…'}
+            {tr(
+              probe.noPeersYet
+                ? 'No peers found yet, still looking…'
+                : youtubeVideoUrl(url)
+                  ? 'Fetching YouTube formats…'
+                  : 'Checking the link…'
+            )}
           </div>
         )}
         {probe.status === 'error' && (
           <div className="flex items-center gap-2 text-[12.5px] text-[var(--color-danger)]">
             <AlertTriangle className="size-4 shrink-0" />
-            {probe.message}
+            {tr(probe.message)}
           </div>
         )}
 
         {ready && (
           <div className="flex items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border-[0.5px] border-border bg-card font-mono text-[10px] font-semibold text-muted-foreground">
-              {(torrent && torrent.files.length > 1) || nzb ? 'DIR' : fileExtensionBadge(fileName)}
+              {tr(
+                (torrent && torrent.files.length > 1) || nzb ? 'DIR' : fileExtensionBadge(fileName)
+              )}
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               {torrent ? (
@@ -600,33 +619,37 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
                   type="text"
                   value={fileName}
                   onChange={(event) => setFileNameOverride(event.target.value)}
-                  aria-label="File name"
+                  aria-label={tr('File name')}
+                  dir="auto"
                   spellCheck={false}
-                  className="min-w-0 rounded-md border border-transparent bg-transparent px-1 -ml-1 text-[14px] font-medium outline-none hover:border-input focus:border-input"
+                  className="min-w-0 rounded-md border border-transparent bg-transparent px-1 -ms-1 text-[14px] font-medium outline-none hover:border-input focus:border-input"
                 />
               )}
               <div className="font-mono text-[11.5px] text-muted-foreground">
-                {[
-                  torrent && describeFileCount(chosenFiles.length, torrent.files.length),
-                  nzb && describeFileCount(nzb.files.length, nzb.files.length),
-                  sizeToFetch !== null ? formatBytes(sizeToFetch) : 'size unknown',
-                  nzb && 'from Usenet',
-                  ready.kind === 'youtube' && 'restarts from the beginning after a pause',
-                  ready.kind === 'http' &&
-                    ready.mediaStream &&
-                    'Media stream · restarts after a pause',
-                  ready.kind !== 'youtube' &&
-                    !(ready.kind === 'http' && ready.mediaStream) &&
-                    !torrent &&
-                    !nzb &&
-                    (isSingleStreamOnly
-                      ? ready.supportsRanges
-                        ? 'Uses one connection. The file size is unknown.'
-                        : 'Uses one connection. This server doesn’t support parallel downloads.'
-                      : 'resumable')
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
+                {tr(
+                  [
+                    torrent && describeFileCount(chosenFiles.length, torrent.files.length),
+                    nzb && describeFileCount(nzb.files.length, nzb.files.length),
+                    sizeToFetch !== null ? formatBytes(sizeToFetch) : 'size unknown',
+                    nzb && 'from Usenet',
+                    ready.kind === 'youtube' && 'restarts from the beginning after a pause',
+                    ready.kind === 'http' &&
+                      ready.mediaStream &&
+                      'Media stream · restarts after a pause',
+                    ready.kind !== 'youtube' &&
+                      !(ready.kind === 'http' && ready.mediaStream) &&
+                      !torrent &&
+                      !nzb &&
+                      (isSingleStreamOnly
+                        ? ready.supportsRanges
+                          ? 'Uses one connection. The file size is unknown.'
+                          : 'Uses one connection. This server doesn’t support parallel downloads.'
+                        : 'resumable')
+                  ]
+                    .map((part) => (part ? tr(part) : part))
+                    .filter(Boolean)
+                    .join(' · ')
+                )}
               </div>
             </div>
           </div>
@@ -635,7 +658,7 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
         {youtube && (
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
             <label className="flex items-center gap-2">
-              Format
+              {tr('Format')}
               <select
                 className="rounded-md border border-input bg-background px-2 py-1"
                 value={youtubeFormat.format}
@@ -646,16 +669,20 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
                     setFileNameOverride(youtubeFileName(fileNameOverride.trim(), next))
                 }}
               >
-                {youtube.qualities.length > 0 && <option value="mp4">Video + audio (MP4)</option>}
-                {youtube.qualities.length > 0 && <option value="mkv">Video + audio (MKV)</option>}
-                <option value="mp3">Audio only (MP3)</option>
-                <option value="m4a">Audio only (M4A / AAC)</option>
-                <option value="opus">Audio only (Opus)</option>
+                {youtube.qualities.length > 0 && (
+                  <option value="mp4">{tr('Video + audio (MP4)')}</option>
+                )}
+                {youtube.qualities.length > 0 && (
+                  <option value="mkv">{tr('Video + audio (MKV)')}</option>
+                )}
+                <option value="mp3">{tr('Audio only (MP3)')}</option>
+                <option value="m4a">{tr('Audio only (M4A / AAC)')}</option>
+                <option value="opus">{tr('Audio only (Opus)')}</option>
               </select>
             </label>
             {(youtubeFormat.format === 'mp4' || youtubeFormat.format === 'mkv') && (
               <label className="flex items-center gap-2">
-                Video quality
+                {tr('Video quality')}
                 <select
                   className="rounded-md border border-input bg-background px-2 py-1"
                   value={qualityIndex}
@@ -663,7 +690,9 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
                 >
                   {youtube.qualities.map(({ height, fps }, index) => (
                     <option key={index} value={index}>
-                      {height}p{fps !== null && ` · ${fps} fps`}
+                      {height}
+                      {tr('p')}
+                      {fps !== null && ` · ${fps} fps`}
                     </option>
                   ))}
                 </select>
@@ -681,31 +710,32 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
 
         {nzb && server !== undefined && (
           <div className="flex items-center gap-3">
-            <div className={labelClass}>Server</div>
+            <div className={labelClass}>{tr('Server')}</div>
             {server ? (
               <div className="min-w-0 flex-1 truncate font-mono text-[12.5px]">
                 {server.host}
                 <span className="text-muted-foreground">
                   {' '}
-                  · {server.connections} {server.connections === 1 ? 'connection' : 'connections'}
+                  · {server.connections}{' '}
+                  {tr(server.connections === 1 ? 'connection' : 'connections')}
                 </span>
               </div>
             ) : (
               <div className="flex min-w-0 flex-1 items-center gap-2 text-[12.5px] text-[var(--color-usb-text)]">
                 <AlertTriangle aria-hidden className="size-3.5 shrink-0" />
-                Set up your news server to download this NZB.
+                {tr('Set up your news server to download this NZB.')}
               </div>
             )}
             <Button type="button" variant="secondary" size="sm" onClick={() => setServerOpen(true)}>
-              {server ? 'Change' : 'Set up'}
+              {tr(server ? 'Change' : 'Set up')}
             </Button>
           </div>
         )}
 
         <div className="flex items-center gap-3">
-          <div className={labelClass}>Save to</div>
+          <div className={labelClass}>{tr('Save to')}</div>
           <div className="flex min-w-0 flex-1 items-baseline gap-2 truncate font-mono text-[12.5px]">
-            <span className="truncate">{toDisplayPath(destinationDir, homeDir)}</span>
+            <span className="truncate">{tr(toDisplayPath(destinationDir, homeDir))}</span>
             {availableFreeSpace !== null && (
               <span
                 className={cn(
@@ -715,18 +745,19 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
                     : 'text-muted-foreground'
                 )}
               >
-                ({formatBytes(availableFreeSpace)} free)
+                ({tr(formatBytes(availableFreeSpace))}
+                {tr(' free)')}
               </span>
             )}
           </div>
           <Button type="button" variant="secondary" size="sm" onClick={handleBrowse}>
-            Change
+            {tr('Change')}
           </Button>
         </div>
 
         <div className="flex items-start gap-3">
           <div className={cn(labelClass, 'pt-1.5')} id="new-download-networks">
-            Networks
+            {tr('Networks')}
           </div>
           <div
             role="group"
@@ -779,7 +810,7 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
                 <div
                   key={iface.id}
                   className={cn(
-                    'group/chip inline-flex h-7 items-center rounded-full border text-[12.5px] transition-colors pl-2.5 pr-1 gap-1',
+                    'group/chip inline-flex h-7 items-center rounded-full border text-[12.5px] transition-colors ps-2.5 pe-1 gap-1',
                     selected
                       ? 'border-transparent'
                       : 'border-border text-[var(--text-secondary)] opacity-70',
@@ -794,7 +825,7 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
                   ) : (
                     <Tooltip>
                       <TooltipTrigger render={toggleButton} />
-                      <TooltipContent>{note}</TooltipContent>
+                      <TooltipContent>{tr(note)}</TooltipContent>
                     </Tooltip>
                   )}
 
@@ -808,11 +839,11 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
                         type="button"
                         variant="ghost"
                         size="xs"
-                        aria-label={
+                        aria-label={tr(
                           isProxyActive
                             ? `Configure proxy (${proxy!.type.toUpperCase()}) or edit ${visual.name}`
                             : `Configure proxy or edit ${visual.name}`
-                        }
+                        )}
                         className={cn(
                           'h-5 px-1.5 rounded-full text-muted-foreground hover:text-foreground shrink-0 gap-1 flex items-center font-mono text-[9px] uppercase tracking-[0.04em]',
                           isProxyActive
@@ -822,13 +853,18 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
                       >
                         {isProxyActive ? (
                           <>
-                            <span>PROXY · {proxy!.type}</span>
+                            <span>
+                              {tr('PROXY · ')}
+                              {tr(proxy!.type)}
+                            </span>
                             <Pencil className="size-2.5 opacity-70" />
                           </>
                         ) : (
                           <>
                             <Pencil className="size-2.5 opacity-70" />
-                            <span className="capitalize font-sans text-[10.5px]">Proxy</span>
+                            <span className="capitalize font-sans text-[10.5px]">
+                              {tr('Proxy')}
+                            </span>
                           </>
                         )}
                       </Button>
@@ -850,7 +886,7 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
         {ready && !torrent && !nzb && !isSingleStreamOnly && (
           <div className="flex items-center gap-3">
             <div className={labelClass} id="new-download-streams">
-              Streams
+              {tr('Streams')}
             </div>
             <ToggleGroup
               value={[String(streamsChoice)]}
@@ -866,19 +902,21 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
               {STREAMS_CHOICES.map((choice) => (
                 // h-6/min-w-6: WCAG 2.5.8's 24px floor — the xs toggle size is 20px.
                 <ToggleGroupItem key={choice} value={String(choice)} className="h-6 min-w-6 px-2">
-                  {choice === 'auto' ? 'Auto' : choice}
+                  {choice === 'auto' ? tr('Auto') : choice}
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
-            <div className="font-mono text-[11px] text-muted-foreground">per network</div>
+            <div className="font-mono text-[11px] text-muted-foreground">{tr('per network')}</div>
           </div>
         )}
 
         {subnetConflict && (
           <div className="flex items-start gap-2 text-[12px] leading-snug text-[var(--color-usb-text)]">
             <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-            {subnetConflict.names.join(' and ')} share a subnet ({subnetConflict.subnet}), so the
-            computer sends both down one route and they can’t be combined.
+            {subnetConflict.names.join(tr(' and '))}
+            {tr(' share a subnet (')}
+            {tr(subnetConflict.subnet)}
+            {tr('), so the computer sends both down one route and they can’t be combined.')}
           </div>
         )}
         {hasInsufficientSpace && (
@@ -888,8 +926,10 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
           >
             <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
             <span>
-              Not enough disk space: this download needs {formatBytes(sizeToFetch)}, but only{' '}
-              {formatBytes(availableFreeSpace)} is free on this drive.
+              {tr('Not enough disk space: this download needs ')}
+              {tr(formatBytes(sizeToFetch))}
+              {tr(', but only')} {tr(formatBytes(availableFreeSpace))}
+              {tr(' is free on this drive.')}
             </span>
           </div>
         )}
@@ -898,21 +938,21 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
             <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
             {usedUpPick
               .map((iface) => networkVisual(iface.id, iface.kind, iface.displayName).name)
-              .join(' and ')}{' '}
-            {usedUpPick.length === 1 ? 'has' : 'have'} reached{' '}
-            {usedUpPick.length === 1 ? 'its' : 'their'} data limit. Choose another network for this
-            download.
+              .join(tr(' and '))}{' '}
+            {tr(usedUpPick.length === 1 ? 'has' : 'have')}
+            {tr(' reached')} {tr(usedUpPick.length === 1 ? 'its' : 'their')}
+            {tr(' data limit. Choose another network for this download.')}
           </div>
         )}
         {interfaces.length > 0 && availableIds.length === 0 && (
           <div className="flex items-start gap-2 text-[12px] leading-snug text-[var(--color-usb-text)]">
             <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-            Every network has reached its data limit. Raise one in Speed &amp; data limits.
+            {tr('Every network has reached its data limit. Raise one in Speed & data limits.')}
           </div>
         )}
         {isSingleStreamOnly && selectedInterfaceIds.length === 1 && interfaces.length > 1 && (
           <div className="text-[12px] text-muted-foreground">
-            This download uses one connection on one network.
+            {tr('This download uses one connection on one network.')}
           </div>
         )}
       </div>
@@ -923,16 +963,16 @@ function NewDownloadForm({ onDone }: { onDone: () => void }): React.JSX.Element 
             role="alert"
             className="min-w-0 flex-1 break-words text-[12.5px] text-[var(--color-danger)]"
           >
-            {startError}
+            {tr(startError)}
           </div>
         ) : (
           <div className="flex-1" />
         )}
         <Button type="button" variant="secondary" onClick={onDone}>
-          Cancel
+          {tr('Cancel')}
         </Button>
         <Button type="submit" disabled={!canStart}>
-          {startLabel}
+          {tr(startLabel)}
         </Button>
       </div>
       {/* Its form keeps its submit to itself: a portal's events still bubble up the React tree. */}

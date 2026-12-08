@@ -11,6 +11,7 @@ import { autoUpdater } from 'electron-updater'
 import { IpcChannels } from '../shared/ipc-channels'
 import type { UpdateState } from '../shared/types'
 import { saveSettings } from './settings'
+import { onLanguageChanged, translateText as tr } from '../shared/i18n'
 
 const CHECK_EVERY_MS = 4 * 60 * 60_000
 /** Where an update the app couldn't install itself is downloaded from instead. */
@@ -37,7 +38,7 @@ function set(patch: Partial<UpdateState>): void {
 function answer(message: string, detail?: string): void {
   if (!asked) return
   asked = false
-  void dialog.showMessageBox({ message, detail })
+  void dialog.showMessageBox({ message: tr(message), detail: tr(detail), buttons: [tr('OK')] })
 }
 
 function check(fromMenu = false): void {
@@ -74,27 +75,27 @@ function menuItems(): MenuItemConstructorOptions[] {
   if (status === 'ready') {
     // Silent, and opened again after: the installer's own pages were all answered the first time.
     items.push({
-      label: `Restart to Update to ${version}`,
+      label: tr(`Restart to Update to ${version}`),
       click: () => autoUpdater.quitAndInstall(true, true)
     })
   } else if (status === 'downloading') {
-    items.push({ label: `Downloading ${version}…`, enabled: false })
+    items.push({ label: tr(`Downloading ${version}…`), enabled: false })
   } else if (status === 'available') {
-    items.push({ label: `Download FDm ${version}`, click: download })
+    items.push({ label: tr(`Download FDm ${version}`), click: download })
   } else if (status === 'error') {
     items.push({
-      label: `Get FDm ${version} from the Website…`,
+      label: tr(`Get FDm ${version} from the Website…`),
       click: () => void shell.openExternal(DOWNLOAD_PAGE)
     })
   }
   items.push(
     {
-      label: status === 'checking' ? 'Checking for Updates…' : 'Check for Updates…',
+      label: tr(status === 'checking' ? 'Checking for Updates…' : 'Check for Updates…'),
       enabled: status === 'idle' || status === 'available' || status === 'error',
       click: () => check(true)
     },
     {
-      label: 'Update Automatically',
+      label: tr('Update Automatically'),
       type: 'checkbox',
       checked: state.autoUpdate,
       click: (item) => setAutoUpdate(item.checked)
@@ -116,23 +117,51 @@ function setAppMenu(): void {
       {
         label: app.name,
         submenu: [
-          { role: 'about' },
+          { role: 'about', label: tr('About FDm') },
           { type: 'separator' },
           ...menuItems(),
           { type: 'separator' },
-          { role: 'services' },
+          { role: 'services', label: tr('Services') },
           { type: 'separator' },
-          { role: 'hide' },
-          { role: 'hideOthers' },
-          { role: 'unhide' },
+          { role: 'hide', label: tr('Hide FDm') },
+          { role: 'hideOthers', label: tr('Hide Others') },
+          { role: 'unhide', label: tr('Show All') },
           { type: 'separator' },
-          { role: 'quit' }
+          { role: 'quit', label: tr('Quit FDm') }
         ]
       },
-      { role: 'fileMenu' },
-      { role: 'editMenu' },
-      { role: 'viewMenu' },
-      { role: 'windowMenu' }
+      { label: tr('File'), submenu: [{ role: 'close', label: tr('Close Window') }] },
+      {
+        label: tr('Edit'),
+        submenu: [
+          { role: 'undo', label: tr('Undo') },
+          { role: 'redo', label: tr('Redo') },
+          { type: 'separator' },
+          { role: 'cut', label: tr('Cut') },
+          { role: 'copy', label: tr('Copy') },
+          { role: 'paste', label: tr('Paste') },
+          { role: 'selectAll', label: tr('Select All') }
+        ]
+      },
+      {
+        label: tr('View'),
+        submenu: [
+          { role: 'reload', label: tr('Reload') },
+          { role: 'toggleDevTools', label: tr('Toggle Developer Tools') },
+          { role: 'resetZoom', label: tr('Actual Size') },
+          { role: 'zoomIn', label: tr('Zoom In') },
+          { role: 'zoomOut', label: tr('Zoom Out') },
+          { role: 'togglefullscreen', label: tr('Toggle Full Screen') }
+        ]
+      },
+      {
+        label: tr('Window'),
+        submenu: [
+          { role: 'minimize', label: tr('Minimize') },
+          { role: 'zoom', label: tr('Zoom') },
+          { role: 'front', label: tr('Bring All to Front') }
+        ]
+      }
     ])
   )
 }
@@ -142,6 +171,7 @@ function setAppMenu(): void {
  * there isn't one. */
 export function startUpdater(window: () => BrowserWindow | null, autoUpdate: boolean): void {
   getWindow = window
+  onLanguageChanged(setAppMenu)
   const configured = Boolean(__FDM_RELEASE_REPO__ && app.isPackaged)
   state = { ...state, autoUpdate: configured && autoUpdate, unconfigured: !configured }
   autoUpdater.autoDownload = autoUpdate

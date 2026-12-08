@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import { sameProxyEndpoint } from '@shared/proxy'
 import type { NetworkInterfaceKind, ProxyConfig, ProxyType } from '@shared/types'
 import { cn } from 'cn'
@@ -44,6 +45,7 @@ export function NetworkEditPopover({
   defaultFocusProxy,
   className
 }: NetworkEditPopoverProps): React.JSX.Element {
+  useAppLanguage()
   const [open, setOpen] = useState(false)
   const preference = useAppStore((store) => store.networkPreferences[interfaceId])
   const setNetworkPreference = useAppStore((store) => store.setNetworkPreference)
@@ -137,7 +139,7 @@ export function NetworkEditPopover({
                     type="button"
                     variant="ghost"
                     size="icon-xs"
-                    aria-label={`Edit ${visual.name}`}
+                    aria-label={tr(`Edit ${visual.name}`)}
                     className={cn('shrink-0 text-muted-foreground', className)}
                   >
                     <Pencil className="size-3" />
@@ -148,19 +150,22 @@ export function NetworkEditPopover({
           }
         />
         <TooltipContent>
-          {tooltip ??
-            (preference?.proxy?.enabled && preference?.proxy?.host
-              ? `Proxy active (${preference!.proxy!.type.toUpperCase()}) — click to configure`
-              : `Configure proxy or edit ${visual.name}`)}
+          {tr(
+            tooltip ??
+              (preference?.proxy?.enabled && preference?.proxy?.host
+                ? `Proxy active (${preference!.proxy!.type.toUpperCase()}) — click to configure`
+                : `Configure proxy or edit ${visual.name}`)
+          )}
         </TooltipContent>
       </Tooltip>
-      <PopoverContent aria-label={`Edit ${visual.name}`} className="w-[320px] gap-3 p-3">
+      <PopoverContent aria-label={tr(`Edit ${visual.name}`)} className="w-[320px] gap-3 p-3">
         <div className="flex flex-col gap-[6px]">
           <label htmlFor={`network-name-${interfaceId}`} className={fieldLabelClass}>
-            Name
+            {tr('Name')}
           </label>
           <input
             id={`network-name-${interfaceId}`}
+            dir="auto"
             type="text"
             value={draftName}
             onChange={(event) => setDraftName(event.target.value)}
@@ -176,7 +181,7 @@ export function NetworkEditPopover({
         </div>
 
         <div className="flex flex-col gap-[6px]">
-          <span className={fieldLabelClass}>Color</span>
+          <span className={fieldLabelClass}>{tr('Color')}</span>
           <div className="flex items-center justify-between px-1 py-1">
             {NETWORK_COLOR_SWATCHES.map((swatch) => {
               const isSelected = draftColorId === swatch.id
@@ -187,7 +192,7 @@ export function NetworkEditPopover({
                       <button
                         type="button"
                         onClick={() => setDraftColorId(swatch.id)}
-                        aria-label={swatch.label}
+                        aria-label={tr(swatch.label)}
                         aria-pressed={isSelected}
                         className="size-6 shrink-0 rounded-full border-none p-[2px]"
                       >
@@ -203,7 +208,7 @@ export function NetworkEditPopover({
                       </button>
                     }
                   />
-                  <TooltipContent>{swatch.label}</TooltipContent>
+                  <TooltipContent>{tr(swatch.label)}</TooltipContent>
                 </Tooltip>
               )
             })}
@@ -215,14 +220,14 @@ export function NetworkEditPopover({
         {/* Proxy configuration section */}
         <div className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between">
-            <span className={fieldLabelClass}>Proxy</span>
+            <span className={fieldLabelClass}>{tr('Proxy')}</span>
             <label className="group flex cursor-pointer items-center gap-1.5 select-none">
               <Checkbox
                 checked={proxyEnabled}
                 onCheckedChange={(checked) => setProxyEnabled(Boolean(checked))}
               />
               <span className="font-sans text-[11px] font-medium text-muted-foreground group-hover:text-foreground">
-                Enable proxy
+                {tr('Enable proxy')}
               </span>
             </label>
           </div>
@@ -231,7 +236,7 @@ export function NetworkEditPopover({
             <div className="flex flex-col gap-2.5 pt-0.5">
               {/* Proxy Type Segmented Control */}
               <div className="flex flex-col gap-1">
-                <span className={fieldLabelClass}>Protocol</span>
+                <span className={fieldLabelClass}>{tr('Protocol')}</span>
                 <div className="grid grid-cols-4 gap-1 rounded-md bg-muted/50 p-0.5">
                   {PROXY_TYPES.map((t) => (
                     <button
@@ -245,7 +250,7 @@ export function NetworkEditPopover({
                           : 'text-muted-foreground hover:text-foreground'
                       )}
                     >
-                      {t.label}
+                      {tr(t.label)}
                     </button>
                   ))}
                 </div>
@@ -255,10 +260,11 @@ export function NetworkEditPopover({
               <div className="grid grid-cols-[1fr_80px] gap-2">
                 <div className="flex flex-col gap-1">
                   <label htmlFor={`proxy-host-${interfaceId}`} className={fieldLabelClass}>
-                    Host / IP
+                    {tr('Host / IP')}
                   </label>
                   <input
                     id={`proxy-host-${interfaceId}`}
+                    dir="ltr"
                     type="text"
                     value={proxyHost}
                     onChange={(event) => setProxyHost(event.target.value)}
@@ -271,10 +277,11 @@ export function NetworkEditPopover({
                 </div>
                 <div className="flex flex-col gap-1">
                   <label htmlFor={`proxy-port-${interfaceId}`} className={fieldLabelClass}>
-                    Port
+                    {tr('Port')}
                   </label>
                   <input
                     id={`proxy-port-${interfaceId}`}
+                    dir="ltr"
                     type="text"
                     inputMode="numeric"
                     value={proxyPort}
@@ -282,7 +289,7 @@ export function NetworkEditPopover({
                     onKeyDown={(event) => {
                       if (event.key === 'Enter') close()
                     }}
-                    placeholder={proxyType.startsWith('socks') ? '1080' : '8080'}
+                    placeholder={tr(proxyType.startsWith('socks') ? '1080' : '8080')}
                     className="rounded-[6px] border border-input bg-background px-[9px] py-1.5 font-mono text-[11px] leading-[1.3] text-foreground outline-none focus-visible:border-ring placeholder:text-muted-foreground/50"
                   />
                 </div>
@@ -292,17 +299,21 @@ export function NetworkEditPopover({
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex flex-col gap-1">
                   <label htmlFor={`proxy-user-${interfaceId}`} className={fieldLabelClass}>
-                    User <span className="text-[8px] font-normal lowercase opacity-70">(opt)</span>
+                    {tr('User ')}
+                    <span className="text-[8px] font-normal lowercase opacity-70">
+                      {tr('(opt)')}
+                    </span>
                   </label>
                   <input
                     id={`proxy-user-${interfaceId}`}
+                    dir="auto"
                     type="text"
                     value={proxyUsername}
                     onChange={(event) => setProxyUsername(event.target.value)}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter') close()
                     }}
-                    placeholder="username"
+                    placeholder={tr('username')}
                     autoComplete="off"
                     className="rounded-[6px] border border-input bg-background px-[9px] py-1.5 font-sans text-[11px] leading-[1.3] text-foreground outline-none focus-visible:border-ring placeholder:text-muted-foreground/50"
                   />
@@ -310,8 +321,10 @@ export function NetworkEditPopover({
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center justify-between">
                     <label htmlFor={`proxy-pass-${interfaceId}`} className={fieldLabelClass}>
-                      Password{' '}
-                      <span className="text-[8px] font-normal lowercase opacity-70">(opt)</span>
+                      {tr('Password')}{' '}
+                      <span className="text-[8px] font-normal lowercase opacity-70">
+                        {tr('(opt)')}
+                      </span>
                     </label>
                     {savedPassword && proxyType !== 'socks4' && (
                       <button
@@ -320,10 +333,10 @@ export function NetworkEditPopover({
                           setClearPassword(true)
                           setProxyPassword('')
                         }}
-                        aria-label="Clear saved password"
+                        aria-label={tr('Clear saved password')}
                         className="rounded-[3px] font-sans text-[10px] leading-none text-muted-foreground outline-none hover:text-foreground focus-visible:text-foreground focus-visible:underline"
                       >
-                        Clear
+                        {tr('Clear')}
                       </button>
                     )}
                   </div>
@@ -335,9 +348,9 @@ export function NetworkEditPopover({
                     onKeyDown={(event) => {
                       if (event.key === 'Enter') close()
                     }}
-                    placeholder={
+                    placeholder={tr(
                       proxyType === 'socks4' ? 'N/A' : savedPassword ? 'Saved' : '••••••••'
-                    }
+                    )}
                     autoComplete="off"
                     disabled={proxyType === 'socks4'}
                     className={cn(
@@ -352,14 +365,16 @@ export function NetworkEditPopover({
                 proxyType !== 'socks4' &&
                 proxyPassword === '' && (
                   <p className="font-sans text-[10.5px] leading-snug text-muted-foreground">
-                    Enter the password again: the saved one only goes to the proxy and username it
-                    was saved for.
+                    {tr(
+                      'Enter the password again: the saved one only goes to the proxy and username it was saved for.'
+                    )}
                   </p>
                 )}
               {noKeychain && proxyType !== 'socks4' && (proxyPassword !== '' || savedPassword) && (
                 <p className="font-sans text-[10.5px] leading-snug text-muted-foreground">
-                  This computer has no keychain FDm can use, so the password is kept only until FDm
-                  quits.
+                  {tr(
+                    'This computer has no keychain FDm can use, so the password is kept only until FDm quits.'
+                  )}
                 </p>
               )}
             </div>
@@ -368,7 +383,7 @@ export function NetworkEditPopover({
 
         <div className="flex justify-end pt-1">
           <Button type="button" size="xs" onClick={close}>
-            Done
+            {tr('Done')}
           </Button>
         </div>
       </PopoverContent>

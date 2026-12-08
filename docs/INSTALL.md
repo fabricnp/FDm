@@ -82,3 +82,7 @@ Try home Wi-Fi and a phone using mobile data over USB. Wi-Fi and Ethernet on the
 FDm keeps its queue, settings and download history on your computer. A download URL can itself contain a temporary password or access token. Keep queue files, browser profiles and Telegram sessions out of public bug reports.
 
 The desktop app asks about error reporting on first use. The switch starts on and **Continue** saves your choice. Change it in **Settings → Privacy**, or start the app with `DO_NOT_TRACK=1`. In a release configured with Sentry, reports can include the application version, operating system, architecture, operation, error category and application stack positions. FDm filters out download URLs, file paths and cookies before sending reports. The browser extension handles downloads locally and has its own [privacy policy](extension/privacy/index.html).
+
+## Display language
+
+Choose one of 56 languages in the desktop app under **Settings → Language**. Nepali includes a Bikram Sambat calendar. In the browser extension, open **Options → Language** to choose the same languages or follow the browser with **system default**. The extension saves its choice independently and updates its popup, options, launch page, right-click menu and player buttons immediately.

@@ -1,3 +1,4 @@
+import type { SupportedLanguage as AppLanguage } from './languages'
 export type NetworkInterfaceKind = 'wifi' | 'usb' | 'ethernet' | 'bridge' | 'other'
 export type IpFamily = 4 | 6
 
@@ -588,6 +589,7 @@ export interface DownloadSchedule {
 /** What app-settings.json holds, and what the renderer sends to change it (merged over the saved
  * values, `undefined` clearing one). A missing field was never set. */
 export interface AppSettings {
+  language?: AppLanguage
   /** Absent until Continue in the v1 welcome dialog. The choice also marks onboarding complete. */
   v1ErrorReporting?: boolean
   downloadSchedule?: DownloadSchedule
@@ -615,6 +617,8 @@ export interface AppSettings {
 
 /** bytes: MB/s. bits: Mbps, as internet plans and speed tests count them. */
 export type SpeedUnit = 'bytes' | 'bits'
+export { APP_LANGUAGES } from './languages'
+export type { SupportedLanguage as AppLanguage } from './languages'
 
 export const DOWNLOADS_AT_ONCE = { default: 2, min: 1, max: 4 }
 /** Seconds of speed history a download keeps (a sample a second), and so the span the throughput
@@ -625,6 +629,7 @@ export const DEFAULT_SLOW_MODE_SPEED = 2 * 1024 ** 2
 /** Everything the renderer needs for its first paint, read synchronously by the preload so no
  * saved value flashes in over a default a moment after launch. */
 export interface InitialState {
+  language?: AppLanguage
   v1ErrorReporting?: boolean
   reportingAvailability: 'configured' | 'unconfigured' | 'do-not-track'
   downloadSchedule?: DownloadSchedule

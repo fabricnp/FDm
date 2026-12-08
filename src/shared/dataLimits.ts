@@ -1,4 +1,5 @@
 import type { DataLimitPeriod } from './types'
+import { translateText } from './i18n'
 
 export const DATA_LIMIT_PERIODS: { value: DataLimitPeriod; label: string; usage: string }[] = [
   { value: 'day', label: 'Day', usage: 'today' },
@@ -23,5 +24,5 @@ export function nextDataReset(period: DataLimitPeriod, time: number): Date {
 }
 
 export function dataUsageLabel(period: DataLimitPeriod): string {
-  return DATA_LIMIT_PERIODS.find((entry) => entry.value === period)!.usage
+  return translateText(DATA_LIMIT_PERIODS.find((entry) => entry.value === period)!.usage)
 }

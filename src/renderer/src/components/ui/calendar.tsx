@@ -1,12 +1,19 @@
 'use client'
 
 import * as React from 'react'
+import { es, enUS, zhCN, ja, ar, hi, de } from 'react-day-picker/locale'
+import { appNumberOptions, languageDirection } from '@shared/i18n'
+import { additionalCalendarLocale } from './calendar-locales'
+import type { Month } from 'date-fns'
+import { useAppLanguage } from '../../i18n'
 import { cn } from 'cn'
 import {
   DayPicker,
   getDefaultClassNames,
+  useDayPicker,
   type DayButton,
   type Locale,
+  type Numerals,
   type Root,
   type Chevron,
   type WeekNumber
@@ -21,13 +28,26 @@ function Calendar({
   showOutsideDays = true,
   captionLayout = 'label',
   buttonVariant = 'ghost',
-  locale,
+  locale: suppliedLocale,
   formatters,
   components,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>['variant']
 }): React.JSX.Element {
+  const language = useAppLanguage()
+  // The Nepali schedule uses NepaliCalendar for Bikram Sambat month boundaries.
+  const existingLocales: Partial<Record<typeof language, Partial<Locale>>> = {
+    en: enUS,
+    es,
+    zh: zhCN,
+    ja,
+    ar,
+    hi,
+    de,
+    ne: enUS
+  }
+  const locale = suppliedLocale ?? existingLocales[language] ?? additionalCalendarLocale(language)!
   const defaultClassNames = getDefaultClassNames()
   // Kept the same from one render to the next: a component made anew on each render is a new
   // type to React, so it would replace the calendar's DOM (and lose focus inside it) every time
@@ -47,17 +67,24 @@ function Calendar({
 
   return (
     <DayPicker
+      dir={languageDirection(language)}
+      numerals={appNumberOptions().numberingSystem as Numerals | undefined}
       showOutsideDays={showOutsideDays}
       className={cn(
         'group/calendar bg-background p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent',
-        String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
-        String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
         className
       )}
       captionLayout={captionLayout}
       locale={locale}
       formatters={{
-        formatMonthDropdown: (date) => date.toLocaleString(locale?.code, { month: 'short' }),
+        formatMonthDropdown: (date) =>
+          locale.localize?.month?.(date.getMonth() as Month, { width: 'abbreviated' }) ??
+          date.toLocaleString(locale?.code, { month: 'short' }),
+        ...(language === 'ar' && !suppliedLocale
+          ? {
+              formatWeekdayName: (date: Date) => date.toLocaleString('ar-EG', { weekday: 'narrow' })
+            }
+          : {}),
         ...formatters
       }}
       classNames={{
@@ -108,19 +135,19 @@ function Calendar({
           defaultClassNames.week_number
         ),
         day: cn(
-          'group/day relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none [&:last-child[data-selected=true]_button]:rounded-r-(--cell-radius)',
+          'group/day relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none [&:last-child[data-selected=true]_button]:rounded-e-(--cell-radius)',
           props.showWeekNumber
-            ? '[&:nth-child(2)[data-selected=true]_button]:rounded-l-(--cell-radius)'
-            : '[&:first-child[data-selected=true]_button]:rounded-l-(--cell-radius)',
+            ? '[&:nth-child(2)[data-selected=true]_button]:rounded-s-(--cell-radius)'
+            : '[&:first-child[data-selected=true]_button]:rounded-s-(--cell-radius)',
           defaultClassNames.day
         ),
         range_start: cn(
-          'relative isolate z-0 rounded-l-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:right-0 after:w-4 after:bg-muted',
+          'relative isolate z-0 rounded-s-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:end-0 after:w-4 after:bg-muted',
           defaultClassNames.range_start
         ),
         range_middle: cn('rounded-none', defaultClassNames.range_middle),
         range_end: cn(
-          'relative isolate z-0 rounded-r-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:left-0 after:w-4 after:bg-muted',
+          'relative isolate z-0 rounded-e-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:start-0 after:w-4 after:bg-muted',
           defaultClassNames.range_end
         ),
         today: cn(
@@ -154,11 +181,21 @@ function CalendarChevron({
   orientation,
   ...props
 }: React.ComponentProps<typeof Chevron>): React.JSX.Element {
-  if (orientation === 'left') {
+  const { dayPickerProps } = useDayPicker()
+  // The toolbar uses physical chevrons; the "around" caption layout already reverses them.
+  const reverse = dayPickerProps.dir === 'rtl' && dayPickerProps.navLayout !== 'around'
+  const facing = reverse
+    ? orientation === 'left'
+      ? 'right'
+      : orientation === 'right'
+        ? 'left'
+        : orientation
+    : orientation
+  if (facing === 'left') {
     return <ChevronLeftIcon className={cn('size-4', className)} {...props} />
   }
 
-  if (orientation === 'right') {
+  if (facing === 'right') {
     return <ChevronRightIcon className={cn('size-4', className)} {...props} />
   }
 
@@ -207,7 +244,7 @@ function CalendarDayButton({
       data-range-end={modifiers.range_end}
       data-range-middle={modifiers.range_middle}
       className={cn(
-        'relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-[3px] group-data-[focused=true]/day:ring-ring/50 data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-r-(--cell-radius) data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-muted data-[range-middle=true]:text-foreground data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-l-(--cell-radius) data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-foreground [&>span]:text-xs [&>span]:opacity-70',
+        'relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-[3px] group-data-[focused=true]/day:ring-ring/50 data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-e-(--cell-radius) data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-muted data-[range-middle=true]:text-foreground data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-s-(--cell-radius) data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-foreground [&>span]:text-xs [&>span]:opacity-70',
         defaultClassNames.day,
         className
       )}

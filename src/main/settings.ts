@@ -1,8 +1,11 @@
 import { rm } from 'node:fs/promises'
+import { setLanguage } from '../shared/i18n'
 import { isAbsolute, join } from 'node:path'
 import { app, nativeTheme, safeStorage } from 'electron'
 import {
   DOWNLOADS_AT_ONCE,
+  APP_LANGUAGES,
+  type AppLanguage,
   type AppSettings,
   type NetworkPreference,
   type NetworkPreferences,
@@ -231,6 +234,9 @@ function sanitizeSettings(parsed: unknown): AppSettings {
 
   const { themeSource, destinationDir, downloadsAtOnce } = parsed
   const settings: AppSettings = {}
+  if (APP_LANGUAGES.includes(parsed.language as AppLanguage)) {
+    settings.language = parsed.language as AppLanguage
+  }
   if (parsed.downloadSchedule !== undefined) {
     settings.downloadSchedule = validSchedule(parsed.downloadSchedule)
       ? parsed.downloadSchedule
@@ -275,6 +281,7 @@ export async function loadSettings(): Promise<AppSettings> {
   // Reading can fall back to defaults; only a save must not act on a failed read.
   try {
     const settings = sanitizeSettings(await readJson(settingsPath()))
+    setLanguage(settings.language ?? 'en')
     return settings.networkPreferences
       ? { ...settings, networkPreferences: mapProxies(settings.networkPreferences, unsealed) }
       : settings
@@ -304,6 +311,7 @@ export function saveSettings(patch: unknown): Promise<void> {
   ) {
     return Promise.reject(new Error('Choose different start and stop times and at least one day.'))
   }
+  let savedLanguage: AppSettings['language']
   return updateJson(settingsPath(), (current) => {
     const saved = sanitizeSettings(current)
     const merged = { ...saved, ...(isRecord(patch) ? patch : {}) }
@@ -316,8 +324,10 @@ export function saveSettings(patch: unknown): Promise<void> {
         saved.networkPreferences ?? {}
       ) as NetworkPreferences
     }
-    return passwordsSealed(sanitizeSettings(merged))
-  })
+    const sanitized = sanitizeSettings(merged)
+    savedLanguage = sanitized.language
+    return passwordsSealed(sanitized)
+  }).then(() => setLanguage(savedLanguage ?? 'en'))
 }
 
 /** Saves carryOverDevicePreferences for these networks, and says whether anything moved. */

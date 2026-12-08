@@ -63,3 +63,9 @@ The release workflow supports optional Apple signing and notarization through Gi
 ## Upstream
 
 FDm started from [Plexo](https://github.com/anmolkapil/plexo) by Anmol Kapil and the Plexo contributors. Keep the [MIT notice](LICENSE) with redistributed source. When porting a later upstream fix, link its commit in the pull request so the original work can be traced.
+
+## Language catalogs
+
+FDm supports 56 languages listed in `src/shared/languages.ts`. Desktop catalogs are in `src/shared/locales/`. The Nepali calendar uses Bikram Sambat; Arabic, Persian, Hebrew and Urdu use RTL layouts. Translation catalogs are AI-assisted and welcome native-speaker review.
+
+The extension uses the same language list. Extension-specific phrases live in `extension/phrases.json`; shared text is read from desktop catalogs. Run `npm run build:extension` to validate and generate `extension/src/locales.generated.ts` and the Chrome/Firefox packages. Keep the generated catalog in source control so type checking works before a build. `e2e/extensionLanguage.spec.ts` tests all languages, player overlays, menus and saved preferences with Chromium supporting unpacked extensions.

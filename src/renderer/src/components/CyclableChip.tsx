@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
 
 /** A small pill that cycles through a set of comparison stats on click (e.g. "1.4x WIFI ALONE"
@@ -20,6 +21,7 @@ export function CyclableChip({
   cyclable: boolean
   onClick: () => void
 }): React.JSX.Element {
+  useAppLanguage()
   return (
     <Tooltip>
       <TooltipTrigger
@@ -34,12 +36,12 @@ export function CyclableChip({
               color
             }}
           >
-            <span>{label}</span>
+            <span>{tr(label)}</span>
             {cyclable && <span className="text-[8.5px] opacity-55">⇄</span>}
           </button>
         }
       />
-      <TooltipContent>{tooltip}</TooltipContent>
+      <TooltipContent>{tr(tooltip)}</TooltipContent>
     </Tooltip>
   )
 }

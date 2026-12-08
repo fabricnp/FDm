@@ -1,3 +1,4 @@
+import { translateText as tr, useAppLanguage } from '../i18n'
 import type { TelegramAuthState, TelegramMediaItem, TelegramMediaType } from '@shared/types'
 import { cn } from 'cn'
 import {
@@ -42,6 +43,7 @@ export function TelegramDialog(): React.JSX.Element {
 }
 
 function TelegramPanel({ onDone }: { onDone: () => void }): React.JSX.Element {
+  useAppLanguage()
   const [auth, setAuth] = useState<TelegramAuthState | null>(null)
 
   useEffect(() => {
@@ -60,14 +62,14 @@ function TelegramPanel({ onDone }: { onDone: () => void }): React.JSX.Element {
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="border-b-[0.5px] border-border px-5 py-4">
         <div className="flex items-center justify-between gap-3">
-          <DialogTitle>Telegram — Saved Messages</DialogTitle>
+          <DialogTitle>{tr('Telegram — Saved Messages')}</DialogTitle>
           <div className="flex items-center gap-1">
             {auth?.signedIn && <SignOut />}
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Close"
+              aria-label={tr('Close')}
               onClick={onDone}
             >
               <X aria-hidden />
@@ -75,13 +77,14 @@ function TelegramPanel({ onDone }: { onDone: () => void }): React.JSX.Element {
           </div>
         </div>
         <p className="mt-1.5 text-[12px] leading-[1.5] text-[var(--text-secondary)]">
-          FDm is an unofficial Telegram client: signing in grants it full access to your account,
-          though it reads nothing but Saved Messages.
+          {tr(
+            'FDm is an unofficial Telegram client: signing in grants it full access to your account, though it reads nothing but Saved Messages.'
+          )}
         </p>
       </div>
       {auth === null ? (
         <div className="px-5 py-8 text-center text-[12.5px] text-muted-foreground">
-          Checking Telegram…
+          {tr('Checking Telegram…')}
         </div>
       ) : auth.signedIn ? (
         <SavedMessagesBrowser onDone={onDone} />
@@ -93,6 +96,7 @@ function TelegramPanel({ onDone }: { onDone: () => void }): React.JSX.Element {
 }
 
 function SignOut(): React.JSX.Element {
+  useAppLanguage()
   const [busy, setBusy] = useState(false)
   return (
     <Button
@@ -105,7 +109,7 @@ function SignOut(): React.JSX.Element {
         void window.plexo.telegramLogout().catch(() => setBusy(false))
       }}
     >
-      Sign out
+      {tr('Sign out')}
     </Button>
   )
 }
@@ -117,6 +121,7 @@ const errorClass = 'text-[12px] leading-[1.4] text-[var(--color-danger)]'
  * power one exist — FDm's own in a bundled release, else the user's from an earlier
  * sign-in), then the code or the two-step-verification password if those flows are used. */
 function TelegramLogin({ auth }: { auth: TelegramAuthState }): React.JSX.Element {
+  useAppLanguage()
   const canQr = auth.bundled === true || auth.hasOwnKeys === true
   const [mode, setMode] = useState<'qr' | 'form'>(canQr ? 'qr' : 'form')
   const [apiId, setApiId] = useState(auth.apiId ? String(auth.apiId) : '')
@@ -154,11 +159,11 @@ function TelegramLogin({ auth }: { auth: TelegramAuthState }): React.JSX.Element
         }}
       >
         <p className="text-[12.5px] leading-[1.5]">
-          Your account has two-step verification. Enter its password.
+          {tr('Your account has two-step verification. Enter its password.')}
         </p>
         <div className="flex items-center gap-3">
           <label htmlFor="tg-password" className={fieldLabelClass}>
-            Password
+            {tr('Password')}
           </label>
           <Input
             id="tg-password"
@@ -170,11 +175,11 @@ function TelegramLogin({ auth }: { auth: TelegramAuthState }): React.JSX.Element
         </div>
         {auth.error && (
           <p role="alert" className={errorClass}>
-            {auth.error}
+            {describeError(auth.error)}
           </p>
         )}
         <Button type="submit" disabled={busy || password.length === 0}>
-          {busy ? 'Signing in…' : 'Sign in'}
+          {tr(busy ? 'Signing in…' : 'Sign in')}
         </Button>
       </form>
     )
@@ -190,11 +195,13 @@ function TelegramLogin({ auth }: { auth: TelegramAuthState }): React.JSX.Element
         }}
       >
         <p className="text-[12.5px] leading-[1.5]">
-          Telegram sent a code to <span className="font-medium">{auth.phone}</span>. Enter it here.
+          {tr('Telegram sent a code to ')}
+          <span className="font-medium">{tr(auth.phone)}</span>
+          {tr('. Enter it here.')}
         </p>
         <div className="flex items-center gap-3">
           <label htmlFor="tg-code" className={fieldLabelClass}>
-            Code
+            {tr('Code')}
           </label>
           <Input
             id="tg-code"
@@ -206,11 +213,11 @@ function TelegramLogin({ auth }: { auth: TelegramAuthState }): React.JSX.Element
         </div>
         {auth.error && (
           <p role="alert" className={errorClass}>
-            {auth.error}
+            {describeError(auth.error)}
           </p>
         )}
         <Button type="submit" disabled={busy || code.trim().length === 0}>
-          {busy ? 'Checking…' : 'Continue'}
+          {tr(busy ? 'Checking…' : 'Continue')}
         </Button>
       </form>
     )
@@ -222,7 +229,7 @@ function TelegramLogin({ auth }: { auth: TelegramAuthState }): React.JSX.Element
         {auth.qrDataUrl ? (
           <img
             src={auth.qrDataUrl}
-            alt="Telegram login QR code"
+            alt={tr('Telegram login QR code')}
             className="size-[232px] rounded-lg border-[0.5px] border-border bg-white p-1"
           />
         ) : (
@@ -230,31 +237,31 @@ function TelegramLogin({ auth }: { auth: TelegramAuthState }): React.JSX.Element
             aria-live="polite"
             className="flex size-[232px] items-center justify-center rounded-lg border-[0.5px] border-border font-mono text-[11.5px] text-muted-foreground"
           >
-            {auth.error ? '—' : 'Preparing QR…'}
+            {tr(auth.error ? '—' : 'Preparing QR…')}
           </div>
         )}
         <p className="text-center text-[12.5px] leading-[1.5]">
-          Open Telegram on your phone →{' '}
-          <span className="font-medium">Settings → Devices → Link Desktop Device</span>, and scan
-          this. The code refreshes itself until scanned.
+          {tr('Open Telegram on your phone →')}{' '}
+          <span className="font-medium">{tr('Settings → Devices → Link Desktop Device')}</span>
+          {tr(', and scan this. The code refreshes itself until scanned.')}
         </p>
         {auth.error && (
           <>
             <p role="alert" className={cn('text-center', errorClass)}>
-              {auth.error}
+              {describeError(auth.error)}
             </p>
             <Button type="button" variant="outline" size="xs" onClick={startQr}>
-              Retry
+              {tr('Retry')}
             </Button>
           </>
         )}
         {!auth.error && (
           <p aria-live="polite" className="font-mono text-[11px] text-muted-foreground">
-            Waiting for scan…
+            {tr('Waiting for scan…')}
           </p>
         )}
         <Button type="button" variant="ghost" size="xs" onClick={() => setMode('form')}>
-          Sign in with a phone number instead
+          {tr('Sign in with a phone number instead')}
         </Button>
       </div>
     )
@@ -277,20 +284,23 @@ function TelegramLogin({ auth }: { auth: TelegramAuthState }): React.JSX.Element
     >
       {needsApiFields ? (
         <p className="text-[12.5px] leading-[1.5]">
-          FDm needs an <span className="font-medium">api_id</span> and{' '}
-          <span className="font-medium">api_hash</span> of your own: create an app at
-          my.telegram.org → API development tools, and enter them here with your phone number.
+          {tr('FDm needs an ')}
+          <span className="font-medium">{tr('api_id')}</span>
+          {tr(' and')} <span className="font-medium">{tr('api_hash')}</span>
+          {tr(
+            ' of your own: create an app at my.telegram.org → API development tools, and enter them here with your phone number.'
+          )}
         </p>
       ) : (
         <p className="text-[12.5px] leading-[1.5]">
-          Enter your phone number and Telegram will send a login code.
+          {tr('Enter your phone number and Telegram will send a login code.')}
         </p>
       )}
       {needsApiFields && (
         <>
           <div className="flex items-center gap-3">
             <label htmlFor="tg-api-id" className={fieldLabelClass}>
-              api_id
+              {tr('api_id')}
             </label>
             <Input
               id="tg-api-id"
@@ -302,20 +312,20 @@ function TelegramLogin({ auth }: { auth: TelegramAuthState }): React.JSX.Element
           </div>
           <div className="flex items-center gap-3">
             <label htmlFor="tg-api-hash" className={fieldLabelClass}>
-              api_hash
+              {tr('api_hash')}
             </label>
             <Input
               id="tg-api-hash"
               value={apiHash}
               onChange={(event) => setApiHash(event.target.value)}
-              placeholder={auth.hasOwnKeys ? 'stored — leave empty to keep it' : undefined}
+              placeholder={tr(auth.hasOwnKeys ? 'stored — leave empty to keep it' : undefined)}
             />
           </div>
         </>
       )}
       <div className="flex items-center gap-3">
         <label htmlFor="tg-phone" className={fieldLabelClass}>
-          Phone
+          {tr('Phone')}
         </label>
         <Input
           id="tg-phone"
@@ -333,20 +343,20 @@ function TelegramLogin({ auth }: { auth: TelegramAuthState }): React.JSX.Element
           size="xs"
           onClick={() => setShowApi((shown) => !shown)}
         >
-          {showApi ? 'Use FDm’s api keys instead' : 'Use your own api keys (advanced)'}
+          {tr(showApi ? 'Use FDm’s api keys instead' : 'Use your own api keys (advanced)')}
         </Button>
       )}
       {auth.error && (
         <p role="alert" className={errorClass}>
-          {auth.error}
+          {describeError(auth.error)}
         </p>
       )}
       <Button type="submit" disabled={busy || !phone || (needsApiFields && (!apiId || !apiHash))}>
-        {busy ? 'Sending code…' : 'Send code'}
+        {tr(busy ? 'Sending code…' : 'Send code')}
       </Button>
       {canQr && (
         <Button type="button" variant="ghost" size="xs" onClick={() => setMode('qr')}>
-          Use the QR code instead
+          {tr('Use the QR code instead')}
         </Button>
       )}
     </form>
@@ -372,6 +382,7 @@ function itemSize(item: TelegramMediaItem): string {
 /** Saved Messages' downloadable media: pages of it, oldest page last, each row ticked to be
  * downloaded. Starting them hands each to the manager, queue and all. */
 function SavedMessagesBrowser({ onDone }: { onDone: () => void }): React.JSX.Element {
+  useAppLanguage()
   const destinationDir = useAppStore((store) => store.destinationDir)
   const setDestinationDir = useAppStore((store) => store.setDestinationDir)
   const interfaces = useAppStore((store) => store.interfaces)
@@ -471,7 +482,7 @@ function SavedMessagesBrowser({ onDone }: { onDone: () => void }): React.JSX.Ele
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Refresh"
+                aria-label={tr('Refresh')}
                 disabled={loading}
                 onClick={() => void loadPage()}
               >
@@ -479,16 +490,16 @@ function SavedMessagesBrowser({ onDone }: { onDone: () => void }): React.JSX.Ele
               </Button>
             }
           />
-          <TooltipContent>Refresh — list the newest files again</TooltipContent>
+          <TooltipContent>{tr('Refresh — list the newest files again')}</TooltipContent>
         </Tooltip>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-3">
         {items.length === 0 && !loading && !error ? (
           <p className="py-8 text-center text-[12.5px] text-muted-foreground">
-            No downloadable media in Saved Messages.
+            {tr('No downloadable media in Saved Messages.')}
           </p>
         ) : (
-          <div role="group" aria-label="Saved Messages media">
+          <div role="group" aria-label={tr('Saved Messages media')}>
             {items.map((item) => (
               <label
                 key={item.messageId}
@@ -512,7 +523,7 @@ function SavedMessagesBrowser({ onDone }: { onDone: () => void }): React.JSX.Ele
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[12.5px] font-medium">{item.fileName}</span>
                   <span className="block font-mono text-[11px] text-[var(--text-secondary)]">
-                    {item.type} · {itemSize(item)} · {formatWhen(item.date * 1000, now)}
+                    {tr(item.type)} · {tr(itemSize(item))} · {tr(formatWhen(item.date * 1000, now))}
                   </span>
                 </span>
               </label>
@@ -520,11 +531,13 @@ function SavedMessagesBrowser({ onDone }: { onDone: () => void }): React.JSX.Ele
           </div>
         )}
         {loading && (
-          <p className="py-3 text-center font-mono text-[11px] text-muted-foreground">Loading…</p>
+          <p className="py-3 text-center font-mono text-[11px] text-muted-foreground">
+            {tr('Loading…')}
+          </p>
         )}
         {error && (
           <p role="alert" className={cn('py-2 text-center', errorClass)}>
-            {error}
+            {tr(error)}
           </p>
         )}
         {!loading && !exhausted && nextOffsetId !== undefined && (
@@ -535,7 +548,7 @@ function SavedMessagesBrowser({ onDone }: { onDone: () => void }): React.JSX.Ele
               size="xs"
               onClick={() => void loadPage(nextOffsetId)}
             >
-              Load older
+              {tr('Load older')}
             </Button>
           </div>
         )}
@@ -543,14 +556,16 @@ function SavedMessagesBrowser({ onDone }: { onDone: () => void }): React.JSX.Ele
       <div className="flex items-center gap-2 border-t-[0.5px] border-border px-5 py-3">
         <Button type="button" variant="ghost" size="xs" onClick={() => void chooseDestination()}>
           <FolderOpen data-icon="inline-start" />
-          {destinationDir.split(/[\\/]/).pop() || destinationDir}
+          {tr(destinationDir.split(/[\\/]/).pop() || destinationDir)}
         </Button>
         <div className="flex-1" />
         <Button type="button" disabled={starting || selected.size === 0} onClick={downloadSelected}>
           <Send data-icon="inline-start" />
-          {selected.size === 0
-            ? 'Download'
-            : `Download ${selected.size}${pickedBytes > 0 ? ` · ${formatBytes(pickedBytes)}` : ''}`}
+          {tr(
+            selected.size === 0
+              ? 'Download'
+              : `Download ${selected.size}${pickedBytes > 0 ? ` · ${formatBytes(pickedBytes)}` : ''}`
+          )}
         </Button>
       </div>
     </div>

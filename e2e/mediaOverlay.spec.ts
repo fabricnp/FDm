@@ -164,7 +164,7 @@ test('a preloaded Instagram feed sends only the visible Reel from the player and
     const freshAction = refreshedPopup.getByRole('button', { name: 'Download with FDm' })
     await expect(freshAction).toBeVisible()
     await freshAction.evaluate((btn: HTMLButtonElement) => btn.click())
-    await expect(refreshedPopup.locator('#media-result')).toContainText('No supported media')
+    await expect(refreshedPopup.locator('#media-result')).toHaveText('No downloadable media found.')
     expect(confirmed).toBe(4)
   } finally {
     await browser.close()
