@@ -452,7 +452,9 @@ test.describe('the download page', () => {
     const { page, close } = await openPage(BROWSERS.chromeWindows, { releases: [hostile] })
     try {
       await expect(page.locator('#release-meta')).toContainText('<img src=x onerror=')
-      await expect(page.locator('#downloads img')).toHaveCount(0)
+      const images = page.locator('#downloads img')
+      await expect(images).toHaveCount(1)
+      await expect(images).toHaveAttribute('src', 'assets/edge-addon-logo.png')
       await expect(page.locator('a[href^="javascript:"]')).toHaveCount(0)
       await expect(page).toHaveTitle(/FDm/)
     } finally {

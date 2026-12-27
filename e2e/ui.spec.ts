@@ -140,10 +140,10 @@ test.describe('a torrent through the UI', () => {
     try {
       const names = ['Season 1/a.bin', 'Season 1/b.bin', 'Season 2/c.bin', 'readme.txt']
       const files = names.map((name, index) => named(seededBytes(1024 * 1024, 91 + index), name))
-      // Slow enough that nothing is in before the running download's choice is changed.
-      const options = { folder: 'Show', pieceLength: 64 * 1024, uploadLimit: 100 * 1024 }
-      await swarm.seed(files, options)
-      const torrentPath = await torrentFileOnDisk(await swarm.seed(files, options))
+      // Finished files stay checked. Keep each 1 MiB file in flight throughout the UI steps.
+      await plexo.api.updateSettings({ speedLimit: 16 * 1024 })
+      const torrent = await swarm.seed(files, { folder: 'Show', pieceLength: 64 * 1024 })
+      const torrentPath = await torrentFileOnDisk(torrent)
       // Main is sent indexes in the torrent's own order, which needn't be the order seeded.
       const probe = await plexo.api.probeUrl(torrentPath)
       if (probe.kind !== 'torrent') throw new Error('Expected torrent metadata')
@@ -213,6 +213,7 @@ test.describe('a torrent through the UI', () => {
       await expect(runningBox(/^c\.bin/)).not.toBeChecked()
       await expect.poll(selected).toEqual(indexesOf('readme.txt'))
 
+      await plexo.api.updateSettings({ speedLimit: undefined })
       const done = await plexo.waitForTorrentStatus('completed', 60_000)
       expect(done.files).toEqual({ chosen: 1, total: 4, selected: indexesOf('readme.txt') })
     } finally {
