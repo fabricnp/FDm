@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { execFile } from 'node:child_process'
 import { chmod, copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import { gunzipSync } from 'node:zlib'
@@ -35,9 +36,16 @@ const ffHashes = {
 }
 
 async function fetchBytes(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(180000) })
-  if (!response.ok) throw new Error(`Could not fetch ${url} (HTTP ${response.status})`)
-  return Buffer.from(await response.arrayBuffer())
+  const signal = AbortSignal.timeout(180000)
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(url, { signal })
+    if (response.ok) return Buffer.from(await response.arrayBuffer())
+    await response.body?.cancel()
+    if (response.status < 500 || attempt >= 3) {
+      throw new Error(`Could not fetch ${url} (HTTP ${response.status})`)
+    }
+    await delay(1000 * 2 ** attempt, undefined, { signal })
+  }
 }
 
 async function prepare(platform, arch) {
