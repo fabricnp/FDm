@@ -80,7 +80,11 @@ test('scheduled intent survives restart, while expiration stays blocked until di
 })
 
 test('a restart inside the window continues scheduled work', async ({ plexo, serve }) => {
-  const minute = new Date().getHours() * 60 + new Date().getMinutes()
+  // The scheduler uses Electron's local time, which can differ from the Playwright worker's.
+  const minute = await plexo.electronApp.evaluate(() => {
+    const now = new Date()
+    return now.getHours() * 60 + now.getMinutes()
+  })
   const open = { ...schedule, startMinute: (minute + 1420) % 1440, endMinute: (minute + 20) % 1440 }
   await plexo.api.updateSettings({ downloadSchedule: open })
   const origin = await serve({ size: 24 * BLOCK })

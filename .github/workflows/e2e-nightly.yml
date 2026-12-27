@@ -34,8 +34,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build
-        run: npx electron-vite build
+      - name: Build app, extension, media tools and source maps
+        run: npm run build:app
 
       # The @disk tests mount small tmpfs volumes, which needs passwordless sudo (GitHub's
       # Linux runners have it); elsewhere they skip themselves.
